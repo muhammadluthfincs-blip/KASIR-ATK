@@ -270,7 +270,7 @@
 
     <!-- Right Column: Shopping Cart & Checkout -->
     <div class="col-xxl-4 col-xl-5 col-lg-5 col-12">
-        <div class="card shadow-sm h-100 d-flex flex-column">
+        <div class="card shadow-sm h-100 d-flex flex-column" id="cartCard">
             <!-- Cart Header -->
             <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
                 <div class="d-flex align-items-center gap-2">
@@ -474,6 +474,20 @@
             </div>
         </div>
     </div>
+</div>
+
+<!-- Mobile Sticky Bottom Floating Cart Bar -->
+<div id="mobileCartBar" class="d-block d-lg-none position-fixed bottom-0 start-0 end-0 p-3" style="z-index: 1025; display: none !important;">
+    <button type="button" class="btn btn-primary w-100 shadow-lg d-flex justify-content-between align-items-center py-2 px-3 rounded-3" onclick="document.getElementById('cartCard').scrollIntoView({ behavior: 'smooth' });">
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-white text-primary rounded-pill px-2 py-1 fw-bold" id="mobileCartItemCount">0 Item</span>
+            <span class="small fw-semibold text-white">Keranjang</span>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="fw-bold font-monospace text-white" id="mobileCartTotal">Rp 0</span>
+            <i class="fa-solid fa-arrow-down small text-white-50"></i>
+        </div>
+    </button>
 </div>
 @endsection
 
@@ -685,6 +699,19 @@
 
         document.getElementById('subtotalDisplay').innerText = 'Rp ' + Number(subtotal).toLocaleString('id-ID');
         document.getElementById('totalBayarDisplay').innerText = 'Rp ' + Number(total).toLocaleString('id-ID');
+
+        // Update Mobile Floating Cart Bar
+        const mobileCartBar = document.getElementById('mobileCartBar');
+        if (mobileCartBar) {
+            if (cart.length > 0) {
+                mobileCartBar.style.setProperty('display', 'block', 'important');
+                const totalItemCount = cart.reduce((sum, item) => sum + item.jumlah, 0);
+                document.getElementById('mobileCartItemCount').textContent = totalItemCount + ' Item';
+                document.getElementById('mobileCartTotal').textContent = 'Rp ' + Number(total).toLocaleString('id-ID');
+            } else {
+                mobileCartBar.style.setProperty('display', 'none', 'important');
+            }
+        }
 
         // Check payment method
         const paymentMethod = document.querySelector('input[name="payment_method"]:checked')?.value || 'Tunai';

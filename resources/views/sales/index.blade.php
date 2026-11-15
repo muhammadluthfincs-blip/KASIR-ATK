@@ -77,7 +77,7 @@
 
 <!-- Table Card -->
 <div class="card">
-    <div class="card-header d-flex justify-content-between align-items-center">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
         <span class="fw-semibold">Daftar Transaksi (Total {{ $sales->total() }} struk)</span>
         <a href="{{ route('pos.index') }}" class="btn btn-sm btn-primary">
             <i class="fa-solid fa-calculator me-1"></i> Buka Kasir POS

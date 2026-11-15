@@ -97,7 +97,7 @@
 
 <!-- Table Card -->
 <div class="card border-0 shadow-sm" style="border: 1px solid #e2e8f0 !important; border-radius: 12px;">
-    <div class="card-header bg-white py-3 px-4 d-flex justify-content-between align-items-center border-bottom">
+    <div class="card-header bg-white py-3 px-3 px-sm-4 d-flex justify-content-between align-items-center flex-wrap gap-2 border-bottom">
         <span class="fw-bold text-dark fs-6">Status Persediaan Barang (Total {{ $products->total() }} barang)</span>
         @if(auth()->user()->role === 'admin')
         <div class="d-flex gap-2">

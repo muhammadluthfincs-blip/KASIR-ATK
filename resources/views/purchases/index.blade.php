@@ -48,7 +48,7 @@
 </div>
 
 <div class="card">
-    <div class="card-header d-flex align-items-center justify-content-between">
+    <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
         <span class="fw-semibold">Riwayat Transaksi Pembelian (Total {{ $purchases->total() }} transaksi)</span>
         <a href="{{ route('purchases.create') }}" class="btn btn-sm btn-primary d-flex align-items-center gap-2">
             <i class="fa-solid fa-cart-flatbed"></i>

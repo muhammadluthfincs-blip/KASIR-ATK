@@ -518,18 +518,21 @@
     <!-- Main Content -->
     <div id="content-wrapper">
         <!-- Top Navbar -->
-        <header class="top-navbar d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <header class="top-navbar d-flex align-items-center justify-content-between flex-nowrap gap-2">
             <div class="d-flex align-items-center gap-2 gap-sm-3 min-w-0">
-                <button class="btn btn-light border" id="sidebarToggle" type="button" title="Buka/Tutup Menu Sidebar">
+                <button class="btn btn-light border" id="sidebarToggle" type="button" title="Buka/Tutup Menu Sidebar" style="min-width: 38px; min-height: 38px; display: inline-flex; align-items: center; justify-content: center;">
                     <i class="fa-solid fa-bars"></i>
                 </button>
                 <div class="d-none d-sm-block text-truncate">
                     <h5 class="mb-0 fw-bold text-dark text-truncate">@yield('page_title', 'ATK POS')</h5>
                     <small class="text-muted text-truncate d-block">@yield('page_subtitle', 'Sistem Kasir dan Stok Alat Tulis Kantor')</small>
                 </div>
+                <div class="d-block d-sm-none text-truncate fw-bold text-dark" style="font-size: 0.9rem; max-width: 125px;">
+                    @yield('title', 'ATK POS')
+                </div>
             </div>
 
-            <div class="d-flex align-items-center gap-2 gap-md-3 ms-auto">
+            <div class="d-flex align-items-center gap-1 gap-sm-2 gap-md-3 ms-auto flex-shrink-0">
                 <!-- Live Realtime Clock Pill -->
                 <div class="d-none d-lg-flex align-items-center gap-2 px-3 py-1 bg-light border rounded-pill text-secondary" style="font-size: 0.8rem;" id="liveClockPill">
                     <i class="fa-regular fa-clock text-primary"></i>
@@ -680,6 +683,16 @@
                     backdrop.classList.remove('show');
                 });
             }
+
+            // Close sidebar on mobile when nav link clicked
+            document.querySelectorAll('.sidebar-nav-item').forEach(item => {
+                item.addEventListener('click', function () {
+                    if (window.innerWidth < 992) {
+                        sidebar.classList.remove('show');
+                        backdrop.classList.remove('show');
+                    }
+                });
+            });
 
             // Window resize handler
             window.addEventListener('resize', function () {

@@ -78,7 +78,7 @@
                         </table>
                     </div>
                 </div>
-                <div class="card-footer bg-light p-3 d-flex justify-content-between">
+                <div class="card-footer bg-light p-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <a href="{{ route('stock-outs.index') }}" class="btn btn-sm btn-outline-secondary">
                         <i class="fa-solid fa-arrow-left me-1"></i> Batal
                     </a>

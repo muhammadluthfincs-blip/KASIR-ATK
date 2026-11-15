@@ -77,7 +77,7 @@
         <!-- Detail Barang Masuk -->
         <div class="col-lg-8">
             <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center bg-light">
+                <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2 bg-light">
                     <span class="fw-bold"><i class="fa-solid fa-boxes-packing text-primary me-2"></i>Daftar Barang yang Dibeli</span>
                     <button type="button" class="btn btn-sm btn-success" id="addRowBtn">
                         <i class="fa-solid fa-plus me-1"></i> Tambah Baris Barang
@@ -101,7 +101,7 @@
                         </table>
                     </div>
                 </div>
-                <div class="card-footer bg-light p-3 d-flex justify-content-between align-items-center">
+                <div class="card-footer bg-light p-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <a href="{{ route('purchases.index') }}" class="btn btn-sm btn-outline-secondary">
                         <i class="fa-solid fa-arrow-left me-1"></i> Batal
                     </a>

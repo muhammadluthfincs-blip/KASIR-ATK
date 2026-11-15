@@ -8,16 +8,16 @@
 <div class="row justify-content-center">
     <div class="col-lg-8">
         <div class="card mb-4 shadow-sm">
-            <div class="card-header bg-light d-flex justify-content-between align-items-center">
+            <div class="card-header bg-light d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <div>
                     <span class="fw-bold font-monospace text-primary fs-5">{{ $sale->nomor_transaksi }}</span>
                     <span class="badge bg-primary bg-opacity-10 text-primary ms-2">{{ $sale->metode_pembayaran }}</span>
                 </div>
-                <div class="d-flex gap-2">
-                    <a href="{{ route('sales.receipt', $sale->id) }}" target="_blank" class="btn btn-sm btn-outline-secondary">
+                <div class="d-flex gap-2 w-100 w-sm-auto justify-content-sm-end">
+                    <a href="{{ route('sales.receipt', $sale->id) }}" target="_blank" class="btn btn-sm btn-outline-secondary flex-grow-1 flex-sm-grow-0">
                         <i class="fa-solid fa-print me-1"></i> Cetak Ulang Struk
                     </a>
-                    <a href="{{ route('sales.index') }}" class="btn btn-sm btn-light border">
+                    <a href="{{ route('sales.index') }}" class="btn btn-sm btn-light border flex-grow-1 flex-sm-grow-0">
                         <i class="fa-solid fa-arrow-left me-1"></i> Kembali
                     </a>
                 </div>

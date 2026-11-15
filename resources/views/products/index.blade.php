@@ -50,7 +50,7 @@
 
 <!-- Tabel Katalog Produk -->
 <div class="card border-0 shadow-sm" style="border: 1px solid #e2e8f0 !important;">
-    <div class="card-header bg-white py-3 px-4 d-flex align-items-center justify-content-between border-bottom">
+    <div class="card-header bg-white py-3 px-3 px-sm-4 d-flex align-items-center justify-content-between flex-wrap gap-2 border-bottom">
         <div class="d-flex align-items-center gap-2">
             <span class="fw-bold text-dark fs-6">Katalog Produk ATK</span>
             <span class="badge bg-light text-secondary border fw-medium px-2 py-1" style="font-size: 0.75rem;">Total {{ $products->total() }} barang</span>

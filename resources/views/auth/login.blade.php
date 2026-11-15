@@ -93,6 +93,24 @@
             text-align: center;
             text-shadow: 0 1px 2px rgba(0,0,0,0.5);
         }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 16px 12px;
+            }
+            .login-header {
+                padding: 24px 18px 16px;
+            }
+            .login-card .p-4 {
+                padding: 16px !important;
+            }
+            .demo-box {
+                padding: 14px 16px 16px;
+            }
+            .demo-box .col-6 {
+                width: 100%;
+            }
+        }
     </style>
 </head>
 <body>

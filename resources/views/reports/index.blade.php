@@ -23,11 +23,11 @@
                     <i class="fa-solid fa-filter me-1"></i> Terapkan Periode
                 </button>
             </div>
-            <div class="col-md-4 col-12 d-flex justify-content-md-end align-items-end gap-2">
-                <a href="{{ route('reports.export-excel', ['tab' => $tab, 'start_date' => $startDate, 'end_date' => $endDate]) }}" class="btn btn-sm btn-success">
-                    <i class="fa-solid fa-file-excel me-1"></i> Ekspor ke Excel
+            <div class="col-md-4 col-12 d-flex flex-wrap justify-content-md-end align-items-end gap-2">
+                <a href="{{ route('reports.export-excel', ['tab' => $tab, 'start_date' => $startDate, 'end_date' => $endDate]) }}" class="btn btn-sm btn-success flex-grow-1 flex-md-grow-0 text-nowrap">
+                    <i class="fa-solid fa-file-excel me-1"></i> Ekspor Excel
                 </a>
-                <a href="{{ route('reports.print', ['tab' => $tab, 'start_date' => $startDate, 'end_date' => $endDate]) }}" target="_blank" class="btn btn-sm btn-secondary">
+                <a href="{{ route('reports.print', ['tab' => $tab, 'start_date' => $startDate, 'end_date' => $endDate]) }}" target="_blank" class="btn btn-sm btn-secondary flex-grow-1 flex-md-grow-0 text-nowrap">
                     <i class="fa-solid fa-print me-1"></i> Cetak / PDF
                 </a>
             </div>
@@ -35,8 +35,8 @@
     </div>
 </div>
 
-<!-- Navigation Tabs -->
-<ul class="nav nav-pills mb-4 gap-2">
+<!-- Navigation Tabs (Horizontally Scrollable on Mobile) -->
+<ul class="nav nav-pills mb-4 gap-2 flex-nowrap overflow-auto pb-2" style="-webkit-overflow-scrolling: touch;">
     <li class="nav-item">
         <a class="nav-link {{ $tab === 'sales' ? 'active' : 'bg-white border text-dark' }}" href="{{ route('reports.index', ['tab' => 'sales', 'start_date' => $startDate, 'end_date' => $endDate]) }}">
             <i class="fa-solid fa-receipt me-1"></i> Penjualan
