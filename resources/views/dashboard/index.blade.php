@@ -5,92 +5,92 @@
 @section('page_subtitle', 'Statistik dan performa toko ATK hari ini')
 
 @section('content')
-<div class="row g-3 mb-4">
+<div class="row g-2 g-sm-3 mb-3 mb-sm-4">
     <!-- Stat 1: Total Produk -->
-    <div class="col-xxl-2 col-xl-4 col-md-4 col-sm-6 col-12">
-        <div class="card stat-card bg-white h-100 shadow-sm">
+    <div class="col-xxl-2 col-xl-4 col-md-4 col-6">
+        <div class="card stat-card bg-white h-100 shadow-sm p-2 p-sm-3">
             <div class="d-flex align-items-center justify-content-between mb-2">
                 <span class="text-muted small fw-semibold text-truncate">Total Produk</span>
-                <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                <div class="stat-icon bg-primary bg-opacity-10 text-primary" style="width: 32px; height: 32px; font-size: 0.95rem; border-radius: 8px;">
                     <i class="fa-solid fa-boxes-stacked"></i>
                 </div>
             </div>
-            <h3 class="fw-bold mb-1" style="font-size: clamp(1.25rem, 1.35vw, 1.55rem);">{{ number_format($totalProducts) }}</h3>
-            <span class="text-muted d-block text-truncate" style="font-size: 0.76rem;">Jenis barang ATK aktif</span>
+            <h3 class="fw-bold mb-1 text-dark text-truncate" style="font-size: clamp(1.15rem, 1.25vw, 1.5rem);">{{ number_format($totalProducts) }}</h3>
+            <span class="text-muted d-block text-truncate" style="font-size: 0.72rem;">Jenis barang aktif</span>
         </div>
     </div>
 
     <!-- Stat 2: Total Stok -->
-    <div class="col-xxl-2 col-xl-4 col-md-4 col-sm-6 col-12">
-        <div class="card stat-card bg-white h-100 shadow-sm">
+    <div class="col-xxl-2 col-xl-4 col-md-4 col-6">
+        <div class="card stat-card bg-white h-100 shadow-sm p-2 p-sm-3">
             <div class="d-flex align-items-center justify-content-between mb-2">
                 <span class="text-muted small fw-semibold text-truncate">Total Stok</span>
-                <div class="stat-icon bg-info bg-opacity-10 text-info">
+                <div class="stat-icon bg-info bg-opacity-10 text-info" style="width: 32px; height: 32px; font-size: 0.95rem; border-radius: 8px;">
                     <i class="fa-solid fa-cubes"></i>
                 </div>
             </div>
-            <h3 class="fw-bold mb-1" style="font-size: clamp(1.25rem, 1.35vw, 1.55rem);">{{ number_format($totalStock) }}</h3>
-            <span class="text-muted d-block text-truncate" style="font-size: 0.76rem;">Unit fisik di gudang/toko</span>
+            <h3 class="fw-bold mb-1 text-dark text-truncate" style="font-size: clamp(1.15rem, 1.25vw, 1.5rem);">{{ number_format($totalStock) }}</h3>
+            <span class="text-muted d-block text-truncate" style="font-size: 0.72rem;">Unit fisik di toko</span>
         </div>
     </div>
 
     <!-- Stat 3: Transaksi Hari Ini -->
-    <div class="col-xxl-2 col-xl-4 col-md-4 col-sm-6 col-12">
-        <div class="card stat-card bg-white h-100 shadow-sm">
+    <div class="col-xxl-2 col-xl-4 col-md-4 col-6">
+        <div class="card stat-card bg-white h-100 shadow-sm p-2 p-sm-3">
             <div class="d-flex align-items-center justify-content-between mb-2">
-                <span class="text-muted small fw-semibold text-truncate">Transaksi Hari Ini</span>
-                <div class="stat-icon bg-success bg-opacity-10 text-success">
+                <span class="text-muted small fw-semibold text-truncate">Transaksi</span>
+                <div class="stat-icon bg-success bg-opacity-10 text-success" style="width: 32px; height: 32px; font-size: 0.95rem; border-radius: 8px;">
                     <i class="fa-solid fa-receipt"></i>
                 </div>
             </div>
-            <h3 class="fw-bold mb-1" style="font-size: clamp(1.25rem, 1.35vw, 1.55rem);">{{ number_format($totalTrxToday) }}</h3>
-            <span class="text-muted d-block text-truncate" style="font-size: 0.76rem;">Struk penjualan hari ini</span>
+            <h3 class="fw-bold mb-1 text-dark text-truncate" style="font-size: clamp(1.15rem, 1.25vw, 1.5rem);">{{ number_format($totalTrxToday) }}</h3>
+            <span class="text-muted d-block text-truncate" style="font-size: 0.72rem;">Struk hari ini</span>
         </div>
     </div>
 
     <!-- Stat 4: Pendapatan Hari Ini -->
-    <div class="col-xxl-2 col-xl-4 col-md-4 col-sm-6 col-12">
-        <div class="card stat-card bg-white h-100 shadow-sm">
+    <div class="col-xxl-2 col-xl-4 col-md-4 col-6">
+        <div class="card stat-card bg-white h-100 shadow-sm p-2 p-sm-3">
             <div class="d-flex align-items-center justify-content-between mb-2">
                 <span class="text-muted small fw-semibold text-truncate">Omset Hari Ini</span>
-                <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                <div class="stat-icon bg-primary bg-opacity-10 text-primary" style="width: 32px; height: 32px; font-size: 0.95rem; border-radius: 8px;">
                     <i class="fa-solid fa-rupiah-sign"></i>
                 </div>
             </div>
-            <h4 class="fw-bold mb-1 text-truncate" style="font-size: clamp(1.15rem, 1.2vw, 1.45rem);" title="Rp {{ number_format($totalRevenueToday, 0, ',', '.') }}">
+            <h4 class="fw-bold mb-1 text-primary text-truncate" style="font-size: clamp(1rem, 1.15vw, 1.35rem);" title="Rp {{ number_format($totalRevenueToday, 0, ',', '.') }}">
                 Rp {{ number_format($totalRevenueToday, 0, ',', '.') }}
             </h4>
-            <span class="text-muted d-block text-truncate" style="font-size: 0.76rem;">Penerimaan kas hari ini</span>
+            <span class="text-muted d-block text-truncate" style="font-size: 0.72rem;">Penerimaan kas</span>
         </div>
     </div>
 
     <!-- Stat 5: Keuntungan Kotor Hari Ini -->
-    <div class="col-xxl-2 col-xl-4 col-md-4 col-sm-6 col-12">
-        <div class="card stat-card bg-white h-100 border-start border-4 border-success shadow-sm">
+    <div class="col-xxl-2 col-xl-4 col-md-4 col-6">
+        <div class="card stat-card bg-white h-100 border-start border-4 border-success shadow-sm p-2 p-sm-3">
             <div class="d-flex align-items-center justify-content-between mb-2">
                 <span class="text-muted small fw-semibold text-truncate">Laba Kotor</span>
-                <div class="stat-icon bg-success bg-opacity-10 text-success">
+                <div class="stat-icon bg-success bg-opacity-10 text-success" style="width: 32px; height: 32px; font-size: 0.95rem; border-radius: 8px;">
                     <i class="fa-solid fa-chart-line-up"></i>
                 </div>
             </div>
-            <h4 class="fw-bold mb-1 text-success text-truncate" style="font-size: clamp(1.15rem, 1.2vw, 1.45rem);" title="Rp {{ number_format($netProfitToday, 0, ',', '.') }}">
+            <h4 class="fw-bold mb-1 text-success text-truncate" style="font-size: clamp(1rem, 1.15vw, 1.35rem);" title="Rp {{ number_format($netProfitToday, 0, ',', '.') }}">
                 Rp {{ number_format($netProfitToday, 0, ',', '.') }}
             </h4>
-            <span class="text-muted d-block text-truncate" style="font-size: 0.76rem;">Penjualan - HPP modal</span>
+            <span class="text-muted d-block text-truncate" style="font-size: 0.72rem;">Penjualan - HPP</span>
         </div>
     </div>
 
     <!-- Stat 6: Stok Menipis -->
-    <div class="col-xxl-2 col-xl-4 col-md-4 col-sm-6 col-12">
-        <div class="card stat-card bg-white h-100 border-start border-4 border-warning shadow-sm">
+    <div class="col-xxl-2 col-xl-4 col-md-4 col-6">
+        <div class="card stat-card bg-white h-100 border-start border-4 border-warning shadow-sm p-2 p-sm-3">
             <div class="d-flex align-items-center justify-content-between mb-2">
                 <span class="text-muted small fw-semibold text-truncate">Stok Menipis</span>
-                <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                <div class="stat-icon bg-warning bg-opacity-10 text-warning" style="width: 32px; height: 32px; font-size: 0.95rem; border-radius: 8px;">
                     <i class="fa-solid fa-triangle-exclamation"></i>
                 </div>
             </div>
-            <h3 class="fw-bold mb-1 text-warning" style="font-size: clamp(1.25rem, 1.35vw, 1.55rem);">{{ number_format($lowStockCount) }}</h3>
-            <span class="text-muted d-block text-truncate" style="font-size: 0.76rem;">Barang butuh restock</span>
+            <h3 class="fw-bold mb-1 text-warning text-truncate" style="font-size: clamp(1.15rem, 1.25vw, 1.5rem);">{{ number_format($lowStockCount) }}</h3>
+            <span class="text-muted d-block text-truncate" style="font-size: 0.72rem;">Butuh restock</span>
         </div>
     </div>
 </div>

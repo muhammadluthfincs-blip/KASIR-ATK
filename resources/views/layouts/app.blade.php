@@ -363,21 +363,25 @@
                 padding: 10px 12px;
             }
             .main-container {
-                padding: 12px 10px;
+                padding: 10px 8px;
             }
             .card-header, .card-body, .card-footer {
-                padding: 12px !important;
+                padding: 12px 10px !important;
+            }
+            .stat-card {
+                padding: 10px 10px !important;
+                border-radius: 10px !important;
             }
             .table > :not(caption) > * > * {
-                padding: 8px 10px;
-                font-size: 0.82rem;
+                padding: 8px 8px;
+                font-size: 0.8rem;
             }
-            h1, .h1 { font-size: 1.45rem; }
-            h2, .h2 { font-size: 1.3rem; }
+            h1, .h1 { font-size: 1.35rem; }
+            h2, .h2 { font-size: 1.25rem; }
             h3, .h3 { font-size: 1.15rem; }
-            h4, .h4 { font-size: 1.05rem; }
-            h5, .h5 { font-size: 0.95rem; }
-            h6, .h6 { font-size: 0.88rem; }
+            h4, .h4 { font-size: 1rem; }
+            h5, .h5 { font-size: 0.92rem; }
+            h6, .h6 { font-size: 0.85rem; }
             .btn-sm {
                 padding: 5px 8px;
                 font-size: 0.78rem;
@@ -532,7 +536,7 @@
                 </div>
             </div>
 
-            <div class="d-flex align-items-center gap-1 gap-sm-2 gap-md-3 ms-auto flex-shrink-0">
+            <div class="d-flex align-items-center gap-2 gap-md-3 ms-auto flex-shrink-0">
                 <!-- Live Realtime Clock Pill -->
                 <div class="d-none d-lg-flex align-items-center gap-2 px-3 py-1 bg-light border rounded-pill text-secondary" style="font-size: 0.8rem;" id="liveClockPill">
                     <i class="fa-regular fa-clock text-primary"></i>
@@ -540,31 +544,30 @@
                 </div>
 
                 <!-- Notification Bell -->
-                <a href="{{ route('notifications.index') }}" class="btn btn-light border position-relative rounded-3 p-2 text-secondary" title="Pusat Notifikasi">
-                    <i class="fa-solid fa-bell"></i>
+                <a href="{{ route('notifications.index') }}" class="btn btn-light border position-relative d-inline-flex align-items-center justify-content-center text-secondary p-0" style="width: 38px; height: 38px; border-radius: 10px;" title="Pusat Notifikasi">
+                    <i class="fa-solid fa-bell fs-6"></i>
                     @php
                         $notifCount = \App\Models\Product::where('stok', '<=', \Illuminate\Support\Facades\DB::raw('stok_minimum'))->count();
                     @endphp
                     @if($notifCount > 0 && !session('notifications_marked_read'))
-                    <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle">
-                        <span class="visually-hidden">Notifikasi</span>
-                    </span>
+                    <span style="position: absolute; top: 6px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background-color: #ef4444; border: 2px solid #ffffff;"></span>
                     @endif
                 </a>
 
                 <!-- Buka Kasir Button -->
-                <a href="{{ route('pos.index') }}" class="btn btn-primary d-flex align-items-center gap-2 shadow-sm text-nowrap px-2 px-sm-3 py-2 fw-medium" style="border-radius: 8px;">
+                <a href="{{ route('pos.index') }}" class="btn btn-primary d-inline-flex align-items-center justify-content-center gap-2 shadow-sm text-nowrap px-2 px-sm-3 py-2 fw-medium" style="height: 38px; min-width: 38px; border-radius: 10px;">
                     <i class="fa-solid fa-cash-register"></i>
                     <span class="d-none d-sm-inline">Buka Kasir</span>
                 </a>
 
                 <!-- User Dropdown -->
                 <div class="dropdown">
-                    <button class="btn btn-light border dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
+                    <button class="btn btn-light border d-inline-flex align-items-center justify-content-center p-0" style="height: 38px; border-radius: 10px; padding: 0 6px !important;" type="button" data-bs-toggle="dropdown" title="{{ auth()->user()->name }}">
                         <span style="width: 26px; height: 26px; border-radius: 50%; background: #2563eb; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700;">
                             {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                         </span>
-                        <span class="d-none d-sm-inline fw-medium text-truncate" style="max-width: 130px;">{{ auth()->user()->name }}</span>
+                        <span class="d-none d-md-inline fw-medium text-truncate ms-2" style="max-width: 120px;">{{ auth()->user()->name }}</span>
+                        <i class="fa-solid fa-chevron-down d-none d-md-inline ms-1 text-muted" style="font-size: 0.65rem;"></i>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
                         <li class="px-3 py-2 border-bottom">
@@ -611,18 +614,18 @@
         <!-- Flash Notifications -->
         <main class="main-container">
             @if(session('success'))
-            <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 shadow-sm" role="alert">
-                <i class="fa-solid fa-circle-check fs-5"></i>
-                <div>{{ session('success') }}</div>
-                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+            <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 shadow-sm py-2 px-3 mb-3 border-0" style="border-radius: 10px; font-size: 0.88rem; background-color: #ecfdf5; color: #065f46;" role="alert">
+                <i class="fa-solid fa-circle-check text-success flex-shrink-0"></i>
+                <div class="fw-medium text-truncate me-2">{{ session('success') }}</div>
+                <button type="button" class="btn-close p-2 ms-auto" data-bs-dismiss="alert" aria-label="Close" style="font-size: 0.7rem;"></button>
             </div>
             @endif
 
             @if(session('error'))
-            <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2 shadow-sm" role="alert">
-                <i class="fa-solid fa-circle-xmark fs-5"></i>
-                <div>{{ session('error') }}</div>
-                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+            <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2 shadow-sm py-2 px-3 mb-3 border-0" style="border-radius: 10px; font-size: 0.88rem; background-color: #fef2f2; color: #991b1b;" role="alert">
+                <i class="fa-solid fa-circle-xmark text-danger flex-shrink-0"></i>
+                <div class="fw-medium text-truncate me-2">{{ session('error') }}</div>
+                <button type="button" class="btn-close p-2 ms-auto" data-bs-dismiss="alert" aria-label="Close" style="font-size: 0.7rem;"></button>
             </div>
             @endif
 

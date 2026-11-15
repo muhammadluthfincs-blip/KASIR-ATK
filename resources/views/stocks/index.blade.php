@@ -6,53 +6,53 @@
 
 @section('content')
 <!-- Stat Counters (Matching Design Reference) -->
-<div class="row g-3 mb-4">
-    <div class="col-xl-3 col-md-6 col-12">
-        <div class="card bg-white h-100 border-0 shadow-sm p-3" style="border: 1px solid #e2e8f0 !important; border-radius: 12px;">
+<div class="row g-2 g-sm-3 mb-3 mb-sm-4">
+    <div class="col-xl-3 col-md-6 col-6">
+        <div class="card bg-white h-100 border-0 shadow-sm p-2 p-sm-3" style="border: 1px solid #e2e8f0 !important; border-radius: 12px;">
             <div class="d-flex align-items-center justify-content-between mb-2">
-                <span class="text-secondary small fw-medium">Total Jenis Produk</span>
-                <div class="stat-icon bg-primary bg-opacity-10 text-primary rounded-3 p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                <span class="text-secondary small fw-medium text-truncate">Total Produk</span>
+                <div class="stat-icon bg-primary bg-opacity-10 text-primary rounded-3 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; font-size: 0.95rem;">
                     <i class="fa-solid fa-boxes-stacked"></i>
                 </div>
             </div>
-            <h2 class="fw-bold mb-0 text-dark" style="font-size: 1.85rem;">{{ number_format($totalProducts) }}</h2>
-            <small class="text-muted" style="font-size: 0.78rem;">Katalog barang aktif</small>
+            <h3 class="fw-bold mb-0 text-dark font-monospace" style="font-size: clamp(1.2rem, 1.4vw, 1.7rem);">{{ number_format($totalProducts) }}</h3>
+            <small class="text-muted text-truncate d-block" style="font-size: 0.72rem;">Barang aktif</small>
         </div>
     </div>
-    <div class="col-xl-3 col-md-6 col-12">
-        <div class="card bg-white h-100 shadow-sm p-3" style="border: 2px solid #10b981 !important; border-radius: 12px;">
+    <div class="col-xl-3 col-md-6 col-6">
+        <div class="card bg-white h-100 shadow-sm p-2 p-sm-3" style="border: 2px solid #10b981 !important; border-radius: 12px;">
             <div class="d-flex align-items-center justify-content-between mb-2">
-                <span class="text-secondary small fw-medium">Stok Aman</span>
-                <div class="stat-icon bg-success bg-opacity-10 text-success rounded-3 p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                <span class="text-secondary small fw-medium text-truncate">Stok Aman</span>
+                <div class="stat-icon bg-success bg-opacity-10 text-success rounded-3 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; font-size: 0.95rem;">
                     <i class="fa-solid fa-circle-check"></i>
                 </div>
             </div>
-            <h2 class="fw-bold mb-0 text-success" style="font-size: 1.85rem;">{{ number_format($safeCount) }}</h2>
-            <small class="text-muted" style="font-size: 0.78rem;">Di atas batas minimum</small>
+            <h3 class="fw-bold mb-0 text-success font-monospace" style="font-size: clamp(1.2rem, 1.4vw, 1.7rem);">{{ number_format($safeCount) }}</h3>
+            <small class="text-muted text-truncate d-block" style="font-size: 0.72rem;">&gt; batas minimum</small>
         </div>
     </div>
-    <div class="col-xl-3 col-md-6 col-12">
-        <div class="card bg-white h-100 shadow-sm p-3" style="border: 2px solid #eab308 !important; border-radius: 12px;">
+    <div class="col-xl-3 col-md-6 col-6">
+        <div class="card bg-white h-100 shadow-sm p-2 p-sm-3" style="border: 2px solid #eab308 !important; border-radius: 12px;">
             <div class="d-flex align-items-center justify-content-between mb-2">
-                <span class="text-secondary small fw-medium">Stok Menipis</span>
-                <div class="stat-icon bg-warning bg-opacity-10 text-warning-emphasis rounded-3 p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                <span class="text-secondary small fw-medium text-truncate">Stok Menipis</span>
+                <div class="stat-icon bg-warning bg-opacity-10 text-warning-emphasis rounded-3 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; font-size: 0.95rem;">
                     <i class="fa-solid fa-triangle-exclamation"></i>
                 </div>
             </div>
-            <h2 class="fw-bold mb-0 text-warning-emphasis" style="font-size: 1.85rem; color: #ca8a04 !important;">{{ number_format($lowCount) }}</h2>
-            <small class="text-muted" style="font-size: 0.78rem;">Perlu segera di-restock</small>
+            <h3 class="fw-bold mb-0 text-warning-emphasis font-monospace" style="font-size: clamp(1.2rem, 1.4vw, 1.7rem); color: #ca8a04 !important;">{{ number_format($lowCount) }}</h3>
+            <small class="text-muted text-truncate d-block" style="font-size: 0.72rem;">Segera restock</small>
         </div>
     </div>
-    <div class="col-xl-3 col-md-6 col-12">
-        <div class="card bg-white h-100 shadow-sm p-3" style="border: 2px solid #ef4444 !important; border-radius: 12px;">
+    <div class="col-xl-3 col-md-6 col-6">
+        <div class="card bg-white h-100 shadow-sm p-2 p-sm-3" style="border: 2px solid #ef4444 !important; border-radius: 12px;">
             <div class="d-flex align-items-center justify-content-between mb-2">
-                <span class="text-secondary small fw-medium">Stok Habis</span>
-                <div class="stat-icon bg-danger bg-opacity-10 text-danger rounded-3 p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                <span class="text-secondary small fw-medium text-truncate">Stok Habis</span>
+                <div class="stat-icon bg-danger bg-opacity-10 text-danger rounded-3 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; font-size: 0.95rem;">
                     <i class="fa-solid fa-circle-xmark"></i>
                 </div>
             </div>
-            <h2 class="fw-bold mb-0 text-danger" style="font-size: 1.85rem;">{{ number_format($outOfStockCount) }}</h2>
-            <small class="text-muted" style="font-size: 0.78rem;">Stok kosong (0)</small>
+            <h3 class="fw-bold mb-0 text-danger font-monospace" style="font-size: clamp(1.2rem, 1.4vw, 1.7rem);">{{ number_format($outOfStockCount) }}</h3>
+            <small class="text-muted text-truncate d-block" style="font-size: 0.72rem;">Stok kosong (0)</small>
         </div>
     </div>
 </div>

@@ -117,60 +117,60 @@
 </div>
 
 <!-- 4 Closing Stat Cards -->
-<div class="row g-3 mb-4">
+<div class="row g-2 g-sm-3 mb-3 mb-sm-4">
     <!-- Card 1: Uang Tunai di Laci -->
-    <div class="col-xxl-3 col-md-6 col-12">
-        <div class="closing-stat-card border-start border-4 border-success">
+    <div class="col-xxl-3 col-md-6 col-6">
+        <div class="closing-stat-card border-start border-4 border-success p-2 p-sm-3">
             <div class="d-flex align-items-center justify-content-between mb-2">
-                <span class="text-secondary small fw-semibold">Uang Tunai di Laci (Fisik)</span>
-                <div class="stat-icon bg-success bg-opacity-10 text-success rounded-3" style="width: 44px; height: 44px;">
-                    <i class="fa-solid fa-money-bill-wave fs-5"></i>
+                <span class="text-secondary small fw-semibold text-truncate">Tunai Fisik</span>
+                <div class="stat-icon bg-success bg-opacity-10 text-success rounded-3 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; font-size: 0.95rem;">
+                    <i class="fa-solid fa-money-bill-wave"></i>
                 </div>
             </div>
-            <h3 class="fw-bold mb-1 text-success font-monospace" style="font-size: 1.55rem;">Rp {{ number_format($cashInDrawer, 0, ',', '.') }}</h3>
-            <span class="text-muted d-block small">Diserahkan ke Owner</span>
+            <h4 class="fw-bold mb-1 text-success font-monospace text-truncate" style="font-size: clamp(1.05rem, 1.25vw, 1.55rem);">Rp {{ number_format($cashInDrawer, 0, ',', '.') }}</h4>
+            <span class="text-muted d-block text-truncate" style="font-size: 0.72rem;">Di laci kasir</span>
         </div>
     </div>
 
     <!-- Card 2: Non-Tunai -->
-    <div class="col-xxl-3 col-md-6 col-12">
-        <div class="closing-stat-card border-start border-4 border-primary">
+    <div class="col-xxl-3 col-md-6 col-6">
+        <div class="closing-stat-card border-start border-4 border-primary p-2 p-sm-3">
             <div class="d-flex align-items-center justify-content-between mb-2">
-                <span class="text-secondary small fw-semibold">Non-Tunai (Digital/Bank)</span>
-                <div class="stat-icon bg-primary bg-opacity-10 text-primary rounded-3" style="width: 44px; height: 44px;">
-                    <i class="fa-solid fa-qrcode fs-5"></i>
+                <span class="text-secondary small fw-semibold text-truncate">Non-Tunai</span>
+                <div class="stat-icon bg-primary bg-opacity-10 text-primary rounded-3 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; font-size: 0.95rem;">
+                    <i class="fa-solid fa-qrcode"></i>
                 </div>
             </div>
-            <h3 class="fw-bold mb-1 text-primary font-monospace" style="font-size: 1.55rem;">Rp {{ number_format($nonCash, 0, ',', '.') }}</h3>
-            <span class="text-muted d-block small">QRIS, Transfer, Debit</span>
+            <h4 class="fw-bold mb-1 text-primary font-monospace text-truncate" style="font-size: clamp(1.05rem, 1.25vw, 1.55rem);">Rp {{ number_format($nonCash, 0, ',', '.') }}</h4>
+            <span class="text-muted d-block text-truncate" style="font-size: 0.72rem;">QRIS & Bank</span>
         </div>
     </div>
 
     <!-- Card 3: Total Barang Terjual -->
-    <div class="col-xxl-3 col-md-6 col-12">
-        <div class="closing-stat-card border-start border-4 border-info">
+    <div class="col-xxl-3 col-md-6 col-6">
+        <div class="closing-stat-card border-start border-4 border-info p-2 p-sm-3">
             <div class="d-flex align-items-center justify-content-between mb-2">
-                <span class="text-secondary small fw-semibold">Total Barang Terjual</span>
-                <div class="stat-icon bg-info bg-opacity-10 text-info rounded-3" style="width: 44px; height: 44px;">
-                    <i class="fa-solid fa-box-open fs-5"></i>
+                <span class="text-secondary small fw-semibold text-truncate">Barang Terjual</span>
+                <div class="stat-icon bg-info bg-opacity-10 text-info rounded-3 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; font-size: 0.95rem;">
+                    <i class="fa-solid fa-box-open"></i>
                 </div>
             </div>
-            <h3 class="fw-bold mb-1 text-dark" style="font-size: 1.55rem;">{{ number_format($totalItemsSold) }} Item</h3>
-            <span class="text-muted d-block small">Unit produk ATK terjual</span>
+            <h4 class="fw-bold mb-1 text-dark text-truncate" style="font-size: clamp(1.05rem, 1.25vw, 1.55rem);">{{ number_format($totalItemsSold) }} Item</h4>
+            <span class="text-muted d-block text-truncate" style="font-size: 0.72rem;">Unit fisik ATK</span>
         </div>
     </div>
 
     <!-- Card 4: Total Potongan Diskon -->
-    <div class="col-xxl-3 col-md-6 col-12">
-        <div class="closing-stat-card border-start border-4 border-warning">
+    <div class="col-xxl-3 col-md-6 col-6">
+        <div class="closing-stat-card border-start border-4 border-warning p-2 p-sm-3">
             <div class="d-flex align-items-center justify-content-between mb-2">
-                <span class="text-secondary small fw-semibold">Total Potongan Diskon</span>
-                <div class="stat-icon bg-warning bg-opacity-10 text-warning rounded-3" style="width: 44px; height: 44px;">
-                    <i class="fa-solid fa-tags fs-5"></i>
+                <span class="text-secondary small fw-semibold text-truncate">Total Diskon</span>
+                <div class="stat-icon bg-warning bg-opacity-10 text-warning rounded-3 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; font-size: 0.95rem;">
+                    <i class="fa-solid fa-tags"></i>
                 </div>
             </div>
-            <h3 class="fw-bold mb-1 text-warning font-monospace" style="font-size: 1.55rem;">Rp {{ number_format($totalDiscount, 0, ',', '.') }}</h3>
-            <span class="text-muted d-block small">Diskon transaksi hari ini</span>
+            <h4 class="fw-bold mb-1 text-warning font-monospace text-truncate" style="font-size: clamp(1.05rem, 1.25vw, 1.55rem);">Rp {{ number_format($totalDiscount, 0, ',', '.') }}</h4>
+            <span class="text-muted d-block text-truncate" style="font-size: 0.72rem;">Potongan kasir</span>
         </div>
     </div>
 </div>

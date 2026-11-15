@@ -6,26 +6,26 @@
 
 @section('content')
 <!-- Summary Cards -->
-<div class="row g-3 mb-4">
-    <div class="col-md-4 col-12">
-        <div class="card stat-card bg-white h-100">
-            <span class="text-muted small fw-semibold">Total Transaksi</span>
-            <h3 class="fw-bold mb-0 text-dark">{{ number_format($summary['total_transactions']) }}</h3>
-            <small class="text-muted">Struk sesuai filter</small>
+<div class="row g-2 g-sm-3 mb-3 mb-sm-4">
+    <div class="col-md-4 col-6">
+        <div class="card stat-card bg-white h-100 p-2 p-sm-3 shadow-sm">
+            <span class="text-muted small fw-semibold text-truncate">Total Transaksi</span>
+            <h3 class="fw-bold mb-0 text-dark font-monospace" style="font-size: clamp(1.15rem, 1.3vw, 1.55rem);">{{ number_format($summary['total_transactions']) }}</h3>
+            <small class="text-muted text-truncate d-block" style="font-size: 0.72rem;">Sesuai filter</small>
+        </div>
+    </div>
+    <div class="col-md-4 col-6">
+        <div class="card stat-card bg-white h-100 p-2 p-sm-3 shadow-sm">
+            <span class="text-muted small fw-semibold text-truncate">Total Omset</span>
+            <h3 class="fw-bold mb-0 text-primary font-monospace text-truncate" style="font-size: clamp(1.1rem, 1.25vw, 1.55rem);">Rp {{ number_format($summary['total_sales'], 0, ',', '.') }}</h3>
+            <small class="text-muted text-truncate d-block" style="font-size: 0.72rem;">Penerimaan kasir</small>
         </div>
     </div>
     <div class="col-md-4 col-12">
-        <div class="card stat-card bg-white h-100">
-            <span class="text-muted small fw-semibold">Total Omset Penjualan</span>
-            <h3 class="fw-bold mb-0 text-primary">Rp {{ number_format($summary['total_sales'], 0, ',', '.') }}</h3>
-            <small class="text-muted">Total penerimaan kasir</small>
-        </div>
-    </div>
-    <div class="col-md-4 col-12">
-        <div class="card stat-card bg-white h-100">
-            <span class="text-muted small fw-semibold">Total Diskon Diberikan</span>
-            <h3 class="fw-bold mb-0 text-danger">Rp {{ number_format($summary['total_discount'], 0, ',', '.') }}</h3>
-            <small class="text-muted">Potongan harga transaksi</small>
+        <div class="card stat-card bg-white h-100 p-2 p-sm-3 shadow-sm border-start border-4 border-danger">
+            <span class="text-muted small fw-semibold text-truncate">Total Diskon Diberikan</span>
+            <h4 class="fw-bold mb-0 text-danger font-monospace" style="font-size: clamp(1.1rem, 1.25vw, 1.45rem);">Rp {{ number_format($summary['total_discount'], 0, ',', '.') }}</h4>
+            <small class="text-muted d-block" style="font-size: 0.72rem;">Potongan harga transaksi</small>
         </div>
     </div>
 </div>
