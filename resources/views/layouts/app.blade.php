@@ -312,10 +312,26 @@
             background-color: #f8fafc;
         }
 
+        /* Mobile-First Image & Media Fluidity */
+        img, svg, video, canvas {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Mobile-First Table Container */
+        .table-responsive {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
         /* Mobile Responsive */
         @media (max-width: 991.98px) {
             #sidebar-wrapper {
                 transform: translateX(-100%);
+                width: 270px;
+                max-width: 82vw;
             }
             #sidebar-wrapper.show {
                 transform: translateX(0);
@@ -331,12 +347,40 @@
                 left: 0;
                 right: 0;
                 bottom: 0;
-                background-color: rgba(0,0,0,0.5);
+                background-color: rgba(15, 23, 42, 0.6);
+                backdrop-filter: blur(2px);
                 z-index: 1030;
                 display: none;
             }
             .sidebar-backdrop.show {
                 display: block;
+            }
+        }
+
+        /* Extreme Small Screens (320px - 576px) */
+        @media (max-width: 575.98px) {
+            .top-navbar {
+                padding: 10px 12px;
+            }
+            .main-container {
+                padding: 12px 10px;
+            }
+            .card-header, .card-body, .card-footer {
+                padding: 12px !important;
+            }
+            .table > :not(caption) > * > * {
+                padding: 8px 10px;
+                font-size: 0.82rem;
+            }
+            h1, .h1 { font-size: 1.45rem; }
+            h2, .h2 { font-size: 1.3rem; }
+            h3, .h3 { font-size: 1.15rem; }
+            h4, .h4 { font-size: 1.05rem; }
+            h5, .h5 { font-size: 0.95rem; }
+            h6, .h6 { font-size: 0.88rem; }
+            .btn-sm {
+                padding: 5px 8px;
+                font-size: 0.78rem;
             }
         }
     </style>
@@ -506,9 +550,9 @@
                 </a>
 
                 <!-- Buka Kasir Button -->
-                <a href="{{ route('pos.index') }}" class="btn btn-primary d-flex align-items-center gap-2 shadow-sm text-nowrap px-3 py-2 fw-medium" style="border-radius: 8px;">
+                <a href="{{ route('pos.index') }}" class="btn btn-primary d-flex align-items-center gap-2 shadow-sm text-nowrap px-2 px-sm-3 py-2 fw-medium" style="border-radius: 8px;">
                     <i class="fa-solid fa-cash-register"></i>
-                    <span>Buka Kasir</span>
+                    <span class="d-none d-sm-inline">Buka Kasir</span>
                 </a>
 
                 <!-- User Dropdown -->

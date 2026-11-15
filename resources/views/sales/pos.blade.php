@@ -140,12 +140,14 @@
     }
     .thermal-receipt {
         max-width: 380px;
+        width: 100%;
+        box-sizing: border-box;
         margin: 0 auto;
         font-family: 'Courier New', Courier, monospace;
         font-size: 13px;
         line-height: 1.4;
         background: #ffffff;
-        padding: 20px;
+        padding: clamp(10px, 3vw, 20px);
         border: 1px dashed #cbd5e1;
     }
 </style>

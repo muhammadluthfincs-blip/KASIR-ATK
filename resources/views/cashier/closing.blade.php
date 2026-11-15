@@ -88,12 +88,12 @@
             </div>
 
             <!-- Action Buttons: Thermal & A4 -->
-            <div class="d-flex align-items-center gap-2 ms-auto">
-                <button type="button" class="btn btn-sm btn-outline-primary d-flex align-items-center gap-2 px-3 py-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#thermalClosingModal">
+            <div class="d-flex flex-wrap align-items-center gap-2 w-100 w-md-auto ms-md-auto mt-2 mt-md-0">
+                <button type="button" class="btn btn-sm btn-outline-primary d-flex align-items-center justify-content-center gap-2 px-3 py-2 shadow-sm flex-grow-1 flex-md-grow-0" data-bs-toggle="modal" data-bs-target="#thermalClosingModal">
                     <i class="fa-solid fa-print"></i>
                     <span>Cetak Struk Rekap (Thermal)</span>
                 </button>
-                <a href="{{ route('cashier.closing.print-a4', ['date' => $date, 'cashier_id' => $cashier->id]) }}" target="_blank" class="btn btn-sm btn-primary d-flex align-items-center gap-2 px-3 py-2 shadow-sm">
+                <a href="{{ route('cashier.closing.print-a4', ['date' => $date, 'cashier_id' => $cashier->id]) }}" target="_blank" class="btn btn-sm btn-primary d-flex align-items-center justify-content-center gap-2 px-3 py-2 shadow-sm flex-grow-1 flex-md-grow-0">
                     <i class="fa-solid fa-file-invoice"></i>
                     <span>Cetak Laporan Lengkap (A4)</span>
                 </a>
