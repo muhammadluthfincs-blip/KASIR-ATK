@@ -17,8 +17,22 @@ class StockController extends Controller
         $search = $request->query('search');
         $categoryId = $request->query('category_id');
         $status = $request->query('status'); // 'aman', 'menipis', 'habis'
+        $color = $request->query('color');
 
         $categories = Category::orderBy('name')->get();
+
+        $colorOptions = [
+            'hitam' => 'Hitam / Black',
+            'biru'  => 'Biru / Blue',
+            'merah' => 'Merah / Red',
+            'kuning' => 'Kuning / Yellow',
+            'hijau' => 'Hijau / Green',
+            'bening' => 'Bening / Transparan',
+            'coklat' => 'Coklat / Brown',
+            'putih' => 'Putih / White',
+            'ungu'  => 'Ungu / Purple',
+            'oranye' => 'Oranye / Orange',
+        ];
 
         // Stats
         $totalProducts = Product::count();
@@ -45,6 +59,9 @@ class StockController extends Controller
                 } elseif ($status === 'aman') {
                     return $q->whereColumn('stok', '>', 'stok_minimum');
                 }
+            })
+            ->when($color, function ($q, $color) {
+                return $q->color($color);
             });
 
         $products = $query->orderBy('stok', 'asc')
@@ -57,6 +74,8 @@ class StockController extends Controller
             'search',
             'categoryId',
             'status',
+            'color',
+            'colorOptions',
             'totalProducts',
             'safeCount',
             'lowCount',

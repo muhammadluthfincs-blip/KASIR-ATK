@@ -17,8 +17,22 @@ class ProductController extends Controller
         $search = $request->query('search');
         $categoryId = $request->query('category_id');
         $status = $request->query('status'); // 'aman', 'menipis', 'habis'
+        $color = $request->query('color');
 
         $categories = Category::orderBy('name')->get();
+
+        $colorOptions = [
+            'hitam' => 'Hitam / Black',
+            'biru'  => 'Biru / Blue',
+            'merah' => 'Merah / Red',
+            'kuning' => 'Kuning / Yellow',
+            'hijau' => 'Hijau / Green',
+            'bening' => 'Bening / Transparan',
+            'coklat' => 'Coklat / Brown',
+            'putih' => 'Putih / White',
+            'ungu'  => 'Ungu / Purple',
+            'oranye' => 'Oranye / Orange',
+        ];
 
         $products = Product::with('category')
             ->when($search, function ($query, $search) {
@@ -40,11 +54,14 @@ class ProductController extends Controller
                     return $query->whereColumn('stok', '>', 'stok_minimum');
                 }
             })
+            ->when($color, function ($query, $color) {
+                return $query->color($color);
+            })
             ->orderBy('nama_barang', 'asc')
             ->paginate(10)
             ->withQueryString();
 
-        return view('products.index', compact('products', 'categories', 'search', 'categoryId', 'status'));
+        return view('products.index', compact('products', 'categories', 'search', 'categoryId', 'status', 'color', 'colorOptions'));
     }
 
     public function create()

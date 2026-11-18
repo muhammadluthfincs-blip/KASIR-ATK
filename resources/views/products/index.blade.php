@@ -9,13 +9,13 @@
 <div class="card mb-4 border-0 shadow-sm" style="border: 1px solid #e2e8f0 !important;">
     <div class="card-body p-3">
         <form action="{{ route('products.index') }}" method="GET" class="row g-2 align-items-center">
-            <div class="col-md-5 col-12">
+            <div class="col-lg-4 col-md-12 col-12">
                 <div class="input-group input-group-sm">
                     <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
                     <input type="text" name="search" class="form-control border-start-0" placeholder="Cari nama, varian, kode, atau barcode..." value="{{ $search }}">
                 </div>
             </div>
-            <div class="col-md-3 col-6">
+            <div class="col-lg-2 col-md-3 col-6">
                 <select name="category_id" class="form-select form-select-sm" onchange="this.form.submit()">
                     <option value="">Semua Kategori</option>
                     @foreach($categories as $cat)
@@ -25,7 +25,15 @@
                     @endforeach
                 </select>
             </div>
-            <div class="col-md-2 col-6">
+            <div class="col-lg-2 col-md-3 col-6">
+                <select name="color" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">Semua Varian Warna</option>
+                    @foreach($colorOptions as $cKey => $cLabel)
+                        <option value="{{ $cKey }}" {{ ($color ?? '') === $cKey ? 'selected' : '' }}>{{ $cLabel }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-lg-2 col-md-3 col-6">
                 <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
                     <option value="">Semua Status Stok</option>
                     <option value="aman" {{ $status === 'aman' ? 'selected' : '' }}>Stok Aman</option>
@@ -33,12 +41,12 @@
                     <option value="habis" {{ $status === 'habis' ? 'selected' : '' }}>Stok Habis</option>
                 </select>
             </div>
-            <div class="col-md-2 col-12 d-flex gap-2">
+            <div class="col-lg-2 col-md-3 col-6 d-flex gap-2">
                 <button type="submit" class="btn btn-sm btn-primary w-100 d-flex align-items-center justify-content-center gap-1 shadow-sm">
                     <i class="fa-solid fa-filter"></i>
                     <span>Filter</span>
                 </button>
-                @if($search || $categoryId || $status)
+                @if($search || $categoryId || $status || !empty($color))
                 <a href="{{ route('products.index') }}" class="btn btn-sm btn-outline-secondary" title="Reset filter">
                     <i class="fa-solid fa-rotate-left"></i>
                 </a>

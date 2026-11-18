@@ -288,9 +288,45 @@ class DatabaseSeeder extends Seeder
                 'satuan' => 'Roll',
                 'harga_beli' => 9000,
                 'harga_jual' => 13000,
-                'stok' => 0, // sengaja habis untuk pengujian stok habis
+                'stok' => 0, // sengaja habis untuk pengujian stok varian habis
                 'stok_minimum' => 5,
                 'deskripsi' => 'Lakban packing bening kuat dan daya rekat tinggi Nachi 48mm.',
+            ],
+            [
+                'kode_barang' => 'BRG-0017',
+                'barcode' => '8992345000173',
+                'nama_barang' => 'Lakban Coklat Nachi Tape 2 Inch',
+                'category_code' => 'PK',
+                'satuan' => 'Roll',
+                'harga_beli' => 9000,
+                'harga_jual' => 13000,
+                'stok' => 25, // stok aman
+                'stok_minimum' => 5,
+                'deskripsi' => 'Lakban packing coklat kuat Nachi 48mm.',
+            ],
+            [
+                'kode_barang' => 'BRG-0018',
+                'barcode' => '8992345000180',
+                'nama_barang' => 'Spidol Snowman Boardmarker Biru BG-12',
+                'category_code' => 'ATK',
+                'satuan' => 'Pcs',
+                'harga_beli' => 7500,
+                'harga_jual' => 10000,
+                'stok' => 3, // sengaja menipis untuk pengujian notifikasi stok varian menipis
+                'stok_minimum' => 5,
+                'deskripsi' => 'Spidol papan tulis putih Snowman BG-12 warna biru pekat.',
+            ],
+            [
+                'kode_barang' => 'BRG-0019',
+                'barcode' => '8992345000197',
+                'nama_barang' => 'Spidol Snowman Boardmarker Merah BG-12',
+                'category_code' => 'ATK',
+                'satuan' => 'Pcs',
+                'harga_beli' => 7500,
+                'harga_jual' => 10000,
+                'stok' => 0, // sengaja habis untuk pengujian notifikasi stok varian habis
+                'stok_minimum' => 5,
+                'deskripsi' => 'Spidol papan tulis putih Snowman BG-12 warna merah cerah.',
             ],
         ];
 
