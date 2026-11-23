@@ -72,7 +72,8 @@
     </div>
 
     <div class="card-body p-0">
-        <div class="table-responsive">
+        <!-- Desktop Table View (Layar Tablet & Desktop >= 768px) -->
+        <div class="table-responsive d-none d-md-block">
             <table class="table table-hover align-middle mb-0">
                 <thead style="background-color: #f8fafc; border-bottom: 2px solid #e2e8f0;">
                     <tr>
@@ -157,7 +158,6 @@
                         </td>
                         <td class="text-center">
                             <div class="d-inline-flex gap-1 align-items-center">
-                                <!-- Tombol Quick Detail Modal (Kasir & Admin) -->
                                 <button type="button" class="btn btn-sm btn-outline-primary px-2 py-1" data-bs-toggle="modal" data-bs-target="#quickDetailModal{{ $prod->id }}" title="Lihat Detail Barang">
                                     <i class="fa-regular fa-id-card"></i>
                                 </button>
@@ -175,87 +175,6 @@
                                 </form>
                                 @endif
                             </div>
-
-                            <!-- Modal Quick Detail Produk -->
-                            <div class="modal fade" id="quickDetailModal{{ $prod->id }}" tabindex="-1" aria-hidden="true" style="text-align: left;">
-                                <div class="modal-dialog modal-dialog-centered">
-                                    <div class="modal-content border-0 shadow">
-                                        <div class="modal-header border-bottom py-3">
-                                            <h6 class="modal-title fw-bold text-dark d-flex align-items-center gap-2">
-                                                <i class="fa-solid fa-box-archive text-primary"></i>
-                                                <span>Detail Informasi Produk ATK</span>
-                                            </h6>
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                        </div>
-                                        <div class="modal-body p-4">
-                                            <div class="text-center mb-3 p-3 bg-white rounded-3 border shadow-sm">
-                                                <div class="small text-muted text-uppercase fw-semibold mb-1" style="font-size: 0.7rem; letter-spacing: 0.5px;">
-                                                    <i class="fa-solid fa-barcode text-primary me-1"></i>Barcode Fisik Produk (Bisa di-scan kamera HP)
-                                                </div>
-                                                <div class="d-flex justify-content-center align-items-center mb-2" style="overflow-x: auto; min-height: 65px;">
-                                                    <svg class="barcode-svg" data-barcode="{{ $prod->barcode ?: $prod->kode_barang }}" style="max-width: 100%; height: 58px;"></svg>
-                                                </div>
-                                                <div class="d-flex justify-content-center gap-2 mt-2">
-                                                    <button type="button" class="btn btn-sm btn-outline-primary py-1 px-3" style="font-size: 0.78rem;" 
-                                                            onclick="printSingleBarcode('{{ $prod->barcode ?: $prod->kode_barang }}', '{{ addslashes($prod->nama_barang) }}', '{{ number_format($prod->harga_jual, 0, ',', '.') }}')">
-                                                        <i class="fa-solid fa-print me-1"></i> Cetak Stiker Label
-                                                    </button>
-                                                </div>
-                                            </div>
-
-                                            <div class="mb-3">
-                                                <label class="text-secondary small fw-semibold">Nama Barang & Varian:</label>
-                                                <div class="fs-6 fw-bold text-dark">{{ $prod->nama_barang }}</div>
-                                                @if($prod->variant_badge)
-                                                    <span class="badge mt-1" style="background-color: {{ $prod->variant_badge['bg'] }}; color: {{ $prod->variant_badge['text'] }}; font-size: 0.75rem; padding: 4px 10px; border-radius: 6px;">
-                                                        <span style="color: {{ $prod->variant_badge['dot'] }}; margin-right: 4px;">●</span> Varian: {{ $prod->variant_badge['label'] }}
-                                                    </span>
-                                                @endif
-                                            </div>
-
-                                            <div class="row g-2 mb-3">
-                                                <div class="col-6">
-                                                    <label class="text-secondary small fw-semibold">Kode Barang:</label>
-                                                    <div class="font-monospace fw-bold">{{ $prod->kode_barang }}</div>
-                                                </div>
-                                                <div class="col-6">
-                                                    <label class="text-secondary small fw-semibold">Kategori:</label>
-                                                    <div><span class="badge bg-light text-dark border">{{ $prod->category->name ?? '-' }}</span></div>
-                                                </div>
-                                            </div>
-
-                                            <div class="row g-2 mb-3">
-                                                <div class="col-6">
-                                                    <label class="text-secondary small fw-semibold">Harga Jual:</label>
-                                                    <div class="fs-5 fw-bold text-primary">Rp {{ number_format($prod->harga_jual, 0, ',', '.') }}</div>
-                                                    <small class="text-muted">per {{ $prod->satuan }}</small>
-                                                </div>
-                                                <div class="col-6">
-                                                    <label class="text-secondary small fw-semibold">Sisa Stok Fisik:</label>
-                                                    <div class="fs-5 fw-bold {{ $prod->stok <= $prod->stok_minimum ? 'text-danger' : 'text-success' }}">
-                                                        {{ $prod->stok }} <span class="fs-6 fw-normal text-muted">{{ $prod->satuan }}</span>
-                                                    </div>
-                                                    <small class="text-muted">Batas Minimum: {{ $prod->stok_minimum }} {{ $prod->satuan }}</small>
-                                                </div>
-                                            </div>
-
-                                            @if($prod->deskripsi)
-                                            <div class="mb-2">
-                                                <label class="text-secondary small fw-semibold">Keterangan / Lokasi Rak:</label>
-                                                <div class="small text-muted p-2 bg-light rounded border">{{ $prod->deskripsi }}</div>
-                                            </div>
-                                            @endif
-                                        </div>
-                                        <div class="modal-footer border-top py-2 px-3">
-                                            <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Tutup</button>
-                                            <a href="{{ route('stocks.card', $prod->id) }}" class="btn btn-sm btn-outline-primary d-flex align-items-center gap-1">
-                                                <i class="fa-solid fa-list-check"></i>
-                                                <span>Lihat Kartu Stok</span>
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
                         </td>
                     </tr>
                     @empty
@@ -269,7 +188,177 @@
                 </tbody>
             </table>
         </div>
+
+        <!-- Mobile Card List View (Layar Ponsel < 768px: Responsif, Rapi, Bebas Scroll Horizontal) -->
+        <div class="d-block d-md-none p-2 bg-light">
+            <div class="d-flex flex-column gap-2">
+                @forelse($products as $index => $prod)
+                <div class="card border-0 shadow-sm rounded-3 p-3 bg-white" style="border: 1px solid #e2e8f0 !important;">
+                    <!-- Baris Atas: Kode Barang & Status Stok -->
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="d-flex align-items-center gap-1">
+                            <span class="text-muted small">#{{ $products->firstItem() + $index }}</span>
+                            <span class="badge bg-light text-dark border font-monospace" style="font-size: 0.76rem;">{{ $prod->kode_barang }}</span>
+                        </div>
+                        <div>
+                            @if($prod->stok <= 0)
+                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 fw-semibold" style="font-size: 0.72rem;">
+                                    <i class="fa-solid fa-circle-xmark me-1"></i> Habis
+                                </span>
+                            @elseif($prod->stok <= $prod->stok_minimum)
+                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1 fw-semibold" style="font-size: 0.72rem;">
+                                    <i class="fa-solid fa-triangle-exclamation me-1"></i> Menipis
+                                </span>
+                            @else
+                                <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 fw-semibold" style="font-size: 0.72rem;">
+                                    <i class="fa-solid fa-circle-check me-1"></i> Aman
+                                </span>
+                            @endif
+                        </div>
+                    </div>
+
+                    <!-- Nama Barang (Utuh, Jelas & Nyaman Dibaca) -->
+                    <h6 class="fw-bold text-dark mb-1" style="font-size: 0.95rem; line-height: 1.35;">
+                        {{ $prod->nama_barang }}
+                    </h6>
+
+                    <!-- Badges Info -->
+                    <div class="d-flex align-items-center gap-1 flex-wrap mb-2">
+                        @if($prod->variant_badge)
+                            <span class="badge" style="background-color: {{ $prod->variant_badge['bg'] }}; color: {{ $prod->variant_badge['text'] }}; font-size: 0.72rem; padding: 2px 7px; border-radius: 6px; font-weight: 600;">
+                                <span style="color: {{ $prod->variant_badge['dot'] }}; margin-right: 3px;">●</span> {{ $prod->variant_badge['label'] }}
+                            </span>
+                        @endif
+                        <span class="badge bg-light text-secondary border" style="font-size: 0.72rem;">
+                            {{ $prod->category->name ?? '-' }}
+                        </span>
+                        <span class="badge bg-light text-muted border font-monospace" style="font-size: 0.72rem;">
+                            <i class="fa-solid fa-barcode text-primary me-1"></i>{{ $prod->barcode ?: $prod->kode_barang }}
+                        </span>
+                    </div>
+
+                    <!-- Kotak Harga & Sisa Stok -->
+                    <div class="p-2 bg-light rounded-2 d-flex justify-content-between align-items-center mb-3 border">
+                        <div>
+                            <span class="text-muted d-block" style="font-size: 0.68rem; text-transform: uppercase;">Harga Jual</span>
+                            <span class="fw-bold text-primary fs-6">Rp {{ number_format($prod->harga_jual, 0, ',', '.') }}</span>
+                            <small class="text-muted">/ {{ $prod->satuan }}</small>
+                        </div>
+                        <div class="text-end">
+                            <span class="text-muted d-block" style="font-size: 0.68rem; text-transform: uppercase;">Sisa Stok</span>
+                            <span class="fw-bold font-monospace fs-6 {{ $prod->stok <= 0 ? 'text-danger' : ($prod->stok <= $prod->stok_minimum ? 'text-warning-emphasis' : 'text-success') }}">
+                                {{ $prod->stok }} {{ $prod->satuan }}
+                            </span>
+                            <small class="text-muted d-block" style="font-size: 0.68rem;">Min: {{ $prod->stok_minimum }}</small>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Aksi di Layar HP (Besar & Mudah Ditekan) -->
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-primary flex-fill d-flex align-items-center justify-content-center gap-1 py-2" style="font-size: 0.82rem;" data-bs-toggle="modal" data-bs-target="#quickDetailModal{{ $prod->id }}">
+                            <i class="fa-solid fa-barcode"></i>
+                            <span>Lihat Barcode & Detail</span>
+                        </button>
+                        @if(auth()->user()->role === 'admin')
+                        <a href="{{ route('products.edit', $prod->id) }}" class="btn btn-sm btn-outline-secondary px-3 py-2 d-flex align-items-center" title="Edit Produk">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </a>
+                        @endif
+                    </div>
+                </div>
+                @empty
+                <div class="text-center py-5 text-muted bg-white rounded-3 p-3">
+                    <i class="fa-solid fa-box-open fs-2 d-block mb-2 opacity-50"></i>
+                    Tidak ada produk ATK yang cocok dengan filter.
+                </div>
+                @endforelse
+            </div>
+        </div>
     </div>
+
+    <!-- Modals Quick Detail & Visual Barcode (Satu Definisi untuk Setiap Produk) -->
+    @foreach($products as $prod)
+    <div class="modal fade" id="quickDetailModal{{ $prod->id }}" tabindex="-1" aria-hidden="true" style="text-align: left;">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header border-bottom py-3">
+                    <h6 class="modal-title fw-bold text-dark d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-box-archive text-primary"></i>
+                        <span>Detail Informasi Produk ATK</span>
+                    </h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-3 p-sm-4">
+                    <!-- Visual Barcode Card -->
+                    <div class="text-center mb-3 p-3 bg-white rounded-3 border shadow-sm">
+                        <div class="small text-muted text-uppercase fw-semibold mb-1" style="font-size: 0.7rem; letter-spacing: 0.5px;">
+                            <i class="fa-solid fa-barcode text-primary me-1"></i>Barcode Fisik Produk (Bisa di-scan kamera HP)
+                        </div>
+                        <div class="d-flex justify-content-center align-items-center mb-2" style="overflow-x: auto; min-height: 65px;">
+                            <svg id="barcodeSvgModal{{ $prod->id }}" class="barcode-svg" data-barcode="{{ $prod->barcode ?: $prod->kode_barang }}" style="max-width: 100%; height: 58px;"></svg>
+                        </div>
+                        <div class="d-flex justify-content-center gap-2 mt-2">
+                            <button type="button" class="btn btn-sm btn-outline-primary py-1 px-3" style="font-size: 0.78rem;" 
+                                    onclick="printSingleBarcode('{{ $prod->id }}', '{{ addslashes($prod->nama_barang) }}', '{{ number_format($prod->harga_jual, 0, ',', '.') }}')">
+                                <i class="fa-solid fa-print me-1"></i> Cetak Stiker Label
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="text-secondary small fw-semibold">Nama Barang & Varian:</label>
+                        <div class="fs-6 fw-bold text-dark">{{ $prod->nama_barang }}</div>
+                        @if($prod->variant_badge)
+                            <span class="badge mt-1" style="background-color: {{ $prod->variant_badge['bg'] }}; color: {{ $prod->variant_badge['text'] }}; font-size: 0.75rem; padding: 4px 10px; border-radius: 6px;">
+                                <span style="color: {{ $prod->variant_badge['dot'] }}; margin-right: 4px;">●</span> Varian: {{ $prod->variant_badge['label'] }}
+                            </span>
+                        @endif
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="text-secondary small fw-semibold">Kode Barang:</label>
+                            <div class="font-monospace fw-bold">{{ $prod->kode_barang }}</div>
+                        </div>
+                        <div class="col-6">
+                            <label class="text-secondary small fw-semibold">Kategori:</label>
+                            <div><span class="badge bg-light text-dark border">{{ $prod->category->name ?? '-' }}</span></div>
+                        </div>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="text-secondary small fw-semibold">Harga Jual:</label>
+                            <div class="fs-5 fw-bold text-primary">Rp {{ number_format($prod->harga_jual, 0, ',', '.') }}</div>
+                            <small class="text-muted">per {{ $prod->satuan }}</small>
+                        </div>
+                        <div class="col-6">
+                            <label class="text-secondary small fw-semibold">Sisa Stok Fisik:</label>
+                            <div class="fs-5 fw-bold {{ $prod->stok <= $prod->stok_minimum ? 'text-danger' : 'text-success' }}">
+                                {{ $prod->stok }} <span class="fs-6 fw-normal text-muted">{{ $prod->satuan }}</span>
+                            </div>
+                            <small class="text-muted">Batas Minimum: {{ $prod->stok_minimum }} {{ $prod->satuan }}</small>
+                        </div>
+                    </div>
+
+                    @if($prod->deskripsi)
+                    <div class="mb-2">
+                        <label class="text-secondary small fw-semibold">Keterangan / Lokasi Rak:</label>
+                        <div class="small text-muted p-2 bg-light rounded border">{{ $prod->deskripsi }}</div>
+                    </div>
+                    @endif
+                </div>
+                <div class="modal-footer border-top py-2 px-3">
+                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                    <a href="{{ route('stocks.card', $prod->id) }}" class="btn btn-sm btn-outline-primary d-flex align-items-center gap-1">
+                        <i class="fa-solid fa-list-check"></i>
+                        <span>Lihat Kartu Stok</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    @endforeach
 
     @if($products->hasPages())
     <div class="card-footer bg-white border-top-0 py-3">
@@ -315,64 +404,41 @@
         });
     });
 
-    function printSingleBarcode(barcodeValue, productName, priceText) {
-        const printWindow = window.open('', '_blank', 'width=460,height=440');
-        printWindow.document.write(`
-            <!DOCTYPE html>
-            <html>
-            <head>
-                <title>Cetak Label Barcode - ${productName}</title>
-                <style>
-                    @page { size: auto; margin: 0; }
-                    body {
-                        font-family: Arial, sans-serif;
-                        text-align: center;
-                        padding: 16px;
-                        margin: 0;
-                        background: #fff;
-                    }
-                    .barcode-card {
-                        display: inline-block;
-                        border: 1px dashed #555;
-                        padding: 12px 18px;
-                        border-radius: 8px;
-                        max-width: 290px;
-                    }
-                    .store-title { font-size: 10px; font-weight: bold; color: #555; text-transform: uppercase; letter-spacing: 0.5px; }
-                    .prod-title { font-size: 13px; font-weight: bold; margin: 4px 0; color: #000; line-height: 1.25; }
-                    .price-title { font-size: 16px; font-weight: bold; color: #000; margin-top: 4px; }
-                    svg { max-width: 100%; height: auto; }
-                </style>
-            </head>
-            <body>
-                <div class="barcode-card">
-                    <div class="store-title">ATK POS • TOKO ALAT TULIS</div>
-                    <div class="prod-title">${productName}</div>
-                    <svg id="printSvg"></svg>
-                    <div class="price-title">Rp ${priceText}</div>
-                </div>
-                <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"><\/script>
-                <script>
-                    window.onload = function() {
-                        JsBarcode("#printSvg", "${barcodeValue}", {
-                            format: "CODE128",
-                            width: 2,
-                            height: 55,
-                            displayValue: true,
-                            fontSize: 13,
-                            font: "monospace",
-                            margin: 6
-                        });
-                        setTimeout(function() {
-                            window.print();
-                            window.close();
-                        }, 400);
-                    };
-                <\/script>
-            </body>
-            </html>
-        `);
+    // Clean label printing using existing rendered SVG without nested script tags
+    function printSingleBarcode(prodId, productName, priceText) {
+        const svgEl = document.getElementById('barcodeSvgModal' + prodId);
+        const svgHtml = svgEl ? svgEl.outerHTML : '';
+
+        const printWindow = window.open('', '_blank', 'width=460,height=420');
+        if (!printWindow) {
+            alert("Pop-up diblokir oleh browser. Harap izinkan pop-up untuk mencetak label.");
+            return;
+        }
+
+        printWindow.document.open();
+        printWindow.document.write('<!DOCTYPE html><html><head><title>Label ' + productName + '</title>' +
+            '<style>' +
+            '@page { size: auto; margin: 0; }' +
+            'body { font-family: Arial, sans-serif; text-align: center; padding: 16px; margin: 0; background: #fff; }' +
+            '.barcode-card { display: inline-block; border: 1px dashed #555; padding: 12px 18px; border-radius: 8px; max-width: 290px; }' +
+            '.store-title { font-size: 10px; font-weight: bold; color: #555; text-transform: uppercase; letter-spacing: 0.5px; }' +
+            '.prod-title { font-size: 13px; font-weight: bold; margin: 4px 0; color: #000; line-height: 1.25; }' +
+            '.price-title { font-size: 16px; font-weight: bold; color: #000; margin-top: 4px; }' +
+            'svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }' +
+            '</style></head><body>' +
+            '<div class="barcode-card">' +
+            '<div class="store-title">ATK POS • TOKO ALAT TULIS</div>' +
+            '<div class="prod-title">' + productName + '</div>' +
+            svgHtml +
+            '<div class="price-title">Rp ' + priceText + '</div>' +
+            '</div></body></html>');
         printWindow.document.close();
+
+        setTimeout(function() {
+            printWindow.focus();
+            printWindow.print();
+            printWindow.close();
+        }, 350);
     }
 </script>
 @endsection

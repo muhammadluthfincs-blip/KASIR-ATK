@@ -120,7 +120,8 @@
     </div>
 
     <div class="card-body p-0">
-        <div class="table-responsive">
+        <!-- Desktop Table View (Layar Tablet & Desktop >= 768px) -->
+        <div class="table-responsive d-none d-md-block">
             <table class="table table-hover align-middle mb-0">
                 <thead style="background-color: #f8fafc; border-bottom: 2px solid #e2e8f0;">
                     <tr>
@@ -142,7 +143,7 @@
                         <td>
                             <div class="font-monospace fw-bold text-dark" style="font-size: 0.88rem;">{{ $prod->kode_barang }}</div>
                             <div class="small text-muted font-monospace d-flex align-items-center gap-1" style="font-size: 0.75rem;">
-                                <span style="letter-spacing: -1px; font-weight: 700; color: #64748b;">||||||</span>
+                                <i class="fa-solid fa-barcode text-primary"></i>
                                 <span>{{ $prod->barcode ?? $prod->kode_barang }}</span>
                             </div>
                         </td>
@@ -208,6 +209,83 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
+
+        <!-- Mobile Card List View (Layar HP < 768px: Responsif, Rapi, Bebas Scroll Horizontal) -->
+        <div class="d-block d-md-none p-2 bg-light">
+            <div class="d-flex flex-column gap-2">
+                @forelse($products as $index => $prod)
+                <div class="card border-0 shadow-sm rounded-3 p-3 bg-white" style="border: 1px solid #e2e8f0 !important;">
+                    <!-- Baris Atas: Kode & Status -->
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="d-flex align-items-center gap-1">
+                            <span class="text-muted small">#{{ $products->firstItem() + $index }}</span>
+                            <span class="badge bg-light text-dark border font-monospace" style="font-size: 0.76rem;">{{ $prod->kode_barang }}</span>
+                        </div>
+                        <div>
+                            @if($prod->stok <= 0)
+                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 fw-semibold" style="font-size: 0.72rem;">
+                                    <i class="fa-solid fa-circle-xmark me-1"></i> Habis
+                                </span>
+                            @elseif($prod->stok <= $prod->stok_minimum)
+                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1 fw-semibold" style="font-size: 0.72rem;">
+                                    <i class="fa-solid fa-triangle-exclamation me-1"></i> Menipis
+                                </span>
+                            @else
+                                <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 fw-semibold" style="font-size: 0.72rem;">
+                                    <i class="fa-solid fa-circle-check me-1"></i> Aman
+                                </span>
+                            @endif
+                        </div>
+                    </div>
+
+                    <!-- Nama Produk -->
+                    <h6 class="fw-bold text-dark mb-1" style="font-size: 0.95rem; line-height: 1.35;">
+                        {{ $prod->nama_barang }}
+                    </h6>
+
+                    <!-- Badges -->
+                    <div class="d-flex align-items-center gap-1 flex-wrap mb-2">
+                        @if($prod->variant_badge)
+                            <span class="badge" style="background-color: {{ $prod->variant_badge['bg'] }}; color: {{ $prod->variant_badge['text'] }}; font-size: 0.72rem; padding: 2px 7px; border-radius: 6px; font-weight: 600;">
+                                <span style="color: {{ $prod->variant_badge['dot'] }}; margin-right: 3px;">●</span> {{ $prod->variant_badge['label'] }}
+                            </span>
+                        @endif
+                        <span class="badge bg-light text-secondary border" style="font-size: 0.72rem;">
+                            {{ $prod->category->name ?? '-' }}
+                        </span>
+                        <span class="badge bg-light text-muted border font-monospace" style="font-size: 0.72rem;">
+                            <i class="fa-solid fa-barcode text-primary me-1"></i>{{ $prod->barcode ?: $prod->kode_barang }}
+                        </span>
+                    </div>
+
+                    <!-- Kotak Stok -->
+                    <div class="p-2 bg-light rounded-2 d-flex justify-content-between align-items-center mb-3 border">
+                        <div>
+                            <span class="text-muted d-block" style="font-size: 0.68rem; text-transform: uppercase;">Stok Minimum</span>
+                            <span class="fw-bold text-secondary font-monospace">{{ $prod->stok_minimum }} {{ $prod->satuan }}</span>
+                        </div>
+                        <div class="text-end">
+                            <span class="text-muted d-block" style="font-size: 0.68rem; text-transform: uppercase;">Stok Tersedia Fisik</span>
+                            <span class="fw-bold font-monospace fs-5 {{ $prod->stok <= 0 ? 'text-danger' : ($prod->stok <= $prod->stok_minimum ? 'text-warning-emphasis' : 'text-success') }}">
+                                {{ $prod->stok }} {{ $prod->satuan }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Aksi -->
+                    <a href="{{ route('stocks.card', $prod->id) }}" class="btn btn-sm btn-outline-primary w-100 d-flex align-items-center justify-content-center gap-1 py-2" style="font-size: 0.82rem;">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                        <span>Buka Kartu Mutasi Stok Lengkap</span>
+                    </a>
+                </div>
+                @empty
+                <div class="text-center py-5 text-muted bg-white rounded-3 p-3">
+                    <i class="fa-solid fa-boxes-stacked fs-2 d-block mb-2 opacity-50"></i>
+                    Tidak ada data stok produk ditemukan.
+                </div>
+                @endforelse
+            </div>
         </div>
     </div>
 

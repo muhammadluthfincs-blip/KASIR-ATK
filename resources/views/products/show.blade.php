@@ -203,63 +203,39 @@
     });
 
     function printBarcodeLabel(barcodeValue, productName, priceText, skuText) {
-        const printWindow = window.open('', '_blank', 'width=450,height=420');
-        printWindow.document.write(`
-            <!DOCTYPE html>
-            <html>
-            <head>
-                <title>Cetak Barcode - ${productName}</title>
-                <style>
-                    @page { size: auto; margin: 0; }
-                    body {
-                        font-family: Arial, sans-serif;
-                        text-align: center;
-                        padding: 15px;
-                        margin: 0;
-                        background: #fff;
-                    }
-                    .barcode-card {
-                        display: inline-block;
-                        border: 1px dashed #777;
-                        padding: 12px 18px;
-                        border-radius: 8px;
-                        max-width: 280px;
-                    }
-                    .store-title { font-size: 10px; font-weight: bold; color: #555; text-transform: uppercase; letter-spacing: 0.5px; }
-                    .prod-title { font-size: 13px; font-weight: bold; margin: 4px 0; color: #000; line-height: 1.25; }
-                    .price-title { font-size: 16px; font-weight: bold; color: #000; margin-top: 4px; }
-                    svg { max-width: 100%; height: auto; }
-                </style>
-            </head>
-            <body>
-                <div class="barcode-card">
-                    <div class="store-title">ATK POS • PERLENGKAPAN ALAT TULIS</div>
-                    <div class="prod-title">${productName}</div>
-                    <svg id="printSvg"></svg>
-                    <div class="price-title">Rp ${priceText}</div>
-                </div>
-                <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"><\/script>
-                <script>
-                    window.onload = function() {
-                        JsBarcode("#printSvg", "${barcodeValue}", {
-                            format: "CODE128",
-                            width: 2,
-                            height: 55,
-                            displayValue: true,
-                            fontSize: 13,
-                            font: "monospace",
-                            margin: 6
-                        });
-                        setTimeout(function() {
-                            window.print();
-                            window.close();
-                        }, 400);
-                    };
-                <\/script>
-            </body>
-            </html>
-        `);
+        const svgEl = document.getElementById('productVisualBarcode');
+        const svgHtml = svgEl ? svgEl.outerHTML : '';
+
+        const printWindow = window.open('', '_blank', 'width=460,height=420');
+        if (!printWindow) {
+            alert("Pop-up diblokir oleh browser. Harap izinkan pop-up untuk mencetak label.");
+            return;
+        }
+
+        printWindow.document.open();
+        printWindow.document.write('<!DOCTYPE html><html><head><title>Label ' + productName + '</title>' +
+            '<style>' +
+            '@page { size: auto; margin: 0; }' +
+            'body { font-family: Arial, sans-serif; text-align: center; padding: 16px; margin: 0; background: #fff; }' +
+            '.barcode-card { display: inline-block; border: 1px dashed #555; padding: 12px 18px; border-radius: 8px; max-width: 290px; }' +
+            '.store-title { font-size: 10px; font-weight: bold; color: #555; text-transform: uppercase; letter-spacing: 0.5px; }' +
+            '.prod-title { font-size: 13px; font-weight: bold; margin: 4px 0; color: #000; line-height: 1.25; }' +
+            '.price-title { font-size: 16px; font-weight: bold; color: #000; margin-top: 4px; }' +
+            'svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }' +
+            '</style></head><body>' +
+            '<div class="barcode-card">' +
+            '<div class="store-title">ATK POS • TOKO ALAT TULIS</div>' +
+            '<div class="prod-title">' + productName + '</div>' +
+            svgHtml +
+            '<div class="price-title">Rp ' + priceText + '</div>' +
+            '</div></body></html>');
         printWindow.document.close();
+
+        setTimeout(function() {
+            printWindow.focus();
+            printWindow.print();
+            printWindow.close();
+        }, 350);
     }
 
     function downloadBarcode() {
