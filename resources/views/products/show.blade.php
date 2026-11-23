@@ -204,38 +204,71 @@
 
     function printBarcodeLabel(barcodeValue, productName, priceText, skuText) {
         const svgEl = document.getElementById('productVisualBarcode');
-        const svgHtml = svgEl ? svgEl.outerHTML : '';
+        if (!svgEl) return;
 
-        const printWindow = window.open('', '_blank', 'width=460,height=420');
-        if (!printWindow) {
-            alert("Pop-up diblokir oleh browser. Harap izinkan pop-up untuk mencetak label.");
-            return;
+        let iframe = document.getElementById('barcodePrintFrame');
+        if (!iframe) {
+            iframe = document.createElement('iframe');
+            iframe.id = 'barcodePrintFrame';
+            iframe.style.position = 'fixed';
+            iframe.style.right = '0';
+            iframe.style.bottom = '0';
+            iframe.style.width = '0';
+            iframe.style.height = '0';
+            iframe.style.border = '0';
+            iframe.style.visibility = 'hidden';
+            document.body.appendChild(iframe);
         }
 
-        printWindow.document.open();
-        printWindow.document.write('<!DOCTYPE html><html><head><title>Label ' + productName + '</title>' +
-            '<style>' +
-            '@page { size: auto; margin: 0; }' +
-            'body { font-family: Arial, sans-serif; text-align: center; padding: 16px; margin: 0; background: #fff; }' +
-            '.barcode-card { display: inline-block; border: 1px dashed #555; padding: 12px 18px; border-radius: 8px; max-width: 290px; }' +
-            '.store-title { font-size: 10px; font-weight: bold; color: #555; text-transform: uppercase; letter-spacing: 0.5px; }' +
-            '.prod-title { font-size: 13px; font-weight: bold; margin: 4px 0; color: #000; line-height: 1.25; }' +
-            '.price-title { font-size: 16px; font-weight: bold; color: #000; margin-top: 4px; }' +
-            'svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }' +
-            '</style></head><body>' +
-            '<div class="barcode-card">' +
-            '<div class="store-title">ATK POS • TOKO ALAT TULIS</div>' +
-            '<div class="prod-title">' + productName + '</div>' +
-            svgHtml +
-            '<div class="price-title">Rp ' + priceText + '</div>' +
-            '</div></body></html>');
-        printWindow.document.close();
+        const doc = iframe.contentDocument || iframe.contentWindow.document;
+        doc.body.innerHTML = '';
+        if (doc.head) {
+            doc.head.innerHTML = '';
+        }
 
-        setTimeout(function() {
-            printWindow.focus();
-            printWindow.print();
-            printWindow.close();
-        }, 350);
+        const style = doc.createElement('style');
+        style.type = 'text/css';
+        style.textContent = '@page { size: auto; margin: 0; } ' +
+            'body { font-family: Arial, sans-serif; text-align: center; padding: 14px; margin: 0; background: #fff; } ' +
+            '.barcode-card { display: inline-block; border: 1px dashed #444; padding: 12px 16px; border-radius: 8px; max-width: 290px; } ' +
+            '.store-title { font-size: 10px; font-weight: bold; color: #555; text-transform: uppercase; letter-spacing: 0.5px; } ' +
+            '.prod-title { font-size: 13px; font-weight: bold; margin: 4px 0; color: #000; line-height: 1.25; } ' +
+            '.price-title { font-size: 16px; font-weight: bold; color: #000; margin-top: 4px; } ' +
+            'svg { max-width: 100%; height: auto; display: block; margin: 4px auto; }';
+        doc.head.appendChild(style);
+
+        const card = doc.createElement('div');
+        card.className = 'barcode-card';
+
+        const storeEl = doc.createElement('div');
+        storeEl.className = 'store-title';
+        storeEl.textContent = 'ATK POS \u2022 TOKO ALAT TULIS';
+        card.appendChild(storeEl);
+
+        const titleEl = doc.createElement('div');
+        titleEl.className = 'prod-title';
+        titleEl.textContent = productName;
+        card.appendChild(titleEl);
+
+        const cloneSvg = svgEl.cloneNode(true);
+        cloneSvg.removeAttribute('id');
+        cloneSvg.style.maxWidth = '100%';
+        cloneSvg.style.height = 'auto';
+        cloneSvg.style.display = 'block';
+        cloneSvg.style.margin = '4px auto';
+        card.appendChild(cloneSvg);
+
+        const priceEl = doc.createElement('div');
+        priceEl.className = 'price-title';
+        priceEl.textContent = 'Rp ' + priceText;
+        card.appendChild(priceEl);
+
+        doc.body.appendChild(card);
+
+        setTimeout(function () {
+            iframe.contentWindow.focus();
+            iframe.contentWindow.print();
+        }, 250);
     }
 
     function downloadBarcode() {

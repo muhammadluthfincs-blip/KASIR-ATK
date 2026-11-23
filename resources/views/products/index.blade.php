@@ -4,6 +4,45 @@
 @section('page_title', 'Data & Katalog Produk ATK')
 @section('page_subtitle', 'Katalog master barang, pengecekan harga jual, varian warna, dan sisa stok fisik')
 
+@section('styles')
+<style>
+    .mobile-pagination .pagination {
+        margin: 0;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 4px;
+    }
+    .mobile-pagination .page-item .page-link {
+        border-radius: 8px !important;
+        font-size: 0.82rem;
+        padding: 7px 14px;
+        color: #1e293b;
+        border: 1px solid #cbd5e1;
+        font-weight: 600;
+        min-width: 38px;
+        min-height: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        background-color: #ffffff;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .mobile-pagination .page-item.active .page-link {
+        background-color: #2563eb !important;
+        border-color: #2563eb !important;
+        color: #ffffff !important;
+        box-shadow: 0 2px 4px rgba(37,99,235,0.25);
+    }
+    .mobile-pagination .page-item.disabled .page-link {
+        color: #94a3b8 !important;
+        background-color: #f8fafc !important;
+        border-color: #e2e8f0 !important;
+        box-shadow: none;
+    }
+</style>
+@endsection
+
 @section('content')
 <!-- Filter & Pencarian Bar -->
 <div class="card mb-4 border-0 shadow-sm" style="border: 1px solid #e2e8f0 !important;">
@@ -253,15 +292,15 @@
                         </div>
                     </div>
 
-                    <!-- Tombol Aksi di Layar HP (Besar & Mudah Ditekan) -->
-                    <div class="d-flex gap-2">
-                        <button type="button" class="btn btn-sm btn-outline-primary flex-fill d-flex align-items-center justify-content-center gap-1 py-2" style="font-size: 0.82rem;" data-bs-toggle="modal" data-bs-target="#quickDetailModal{{ $prod->id }}">
-                            <i class="fa-solid fa-barcode"></i>
-                            <span>Lihat Barcode & Detail</span>
+                    <!-- Tombol Aksi di Layar HP (Besar, Rapi & Mudah Ditekan) -->
+                    <div class="d-flex align-items-stretch gap-2 mt-1">
+                        <button type="button" class="btn btn-sm btn-outline-primary flex-grow-1 d-flex align-items-center justify-content-center gap-2 py-2 px-3 fw-semibold rounded-3 shadow-sm" style="font-size: 0.82rem; min-height: 42px;" data-bs-toggle="modal" data-bs-target="#quickDetailModal{{ $prod->id }}">
+                            <i class="fa-solid fa-barcode fs-6"></i>
+                            <span class="text-nowrap">Lihat Barcode & Detail</span>
                         </button>
                         @if(auth()->user()->role === 'admin')
-                        <a href="{{ route('products.edit', $prod->id) }}" class="btn btn-sm btn-outline-secondary px-3 py-2 d-flex align-items-center" title="Edit Produk">
-                            <i class="fa-solid fa-pen-to-square"></i>
+                        <a href="{{ route('products.edit', $prod->id) }}" class="btn btn-sm btn-outline-secondary d-flex align-items-center justify-content-center px-3 py-2 rounded-3 shadow-sm" style="min-width: 44px; min-height: 42px;" title="Edit Produk">
+                            <i class="fa-solid fa-pen-to-square fs-6"></i>
                         </a>
                         @endif
                     </div>
@@ -361,8 +400,10 @@
     @endforeach
 
     @if($products->hasPages())
-    <div class="card-footer bg-white border-top-0 py-3">
-        {{ $products->links('pagination::bootstrap-5') }}
+    <div class="card-footer bg-white border-top py-3">
+        <div class="d-flex justify-content-center align-items-center flex-wrap mobile-pagination">
+            {{ $products->links('pagination::bootstrap-5') }}
+        </div>
     </div>
     @endif
 </div>
@@ -404,41 +445,74 @@
         });
     });
 
-    // Clean label printing using existing rendered SVG without nested script tags
+    // Pure DOM iframe printing (Zero HTML string tags, impossible to leak into page)
     function printSingleBarcode(prodId, productName, priceText) {
         const svgEl = document.getElementById('barcodeSvgModal' + prodId);
-        const svgHtml = svgEl ? svgEl.outerHTML : '';
+        if (!svgEl) return;
 
-        const printWindow = window.open('', '_blank', 'width=460,height=420');
-        if (!printWindow) {
-            alert("Pop-up diblokir oleh browser. Harap izinkan pop-up untuk mencetak label.");
-            return;
+        let iframe = document.getElementById('barcodePrintFrame');
+        if (!iframe) {
+            iframe = document.createElement('iframe');
+            iframe.id = 'barcodePrintFrame';
+            iframe.style.position = 'fixed';
+            iframe.style.right = '0';
+            iframe.style.bottom = '0';
+            iframe.style.width = '0';
+            iframe.style.height = '0';
+            iframe.style.border = '0';
+            iframe.style.visibility = 'hidden';
+            document.body.appendChild(iframe);
         }
 
-        printWindow.document.open();
-        printWindow.document.write('<!DOCTYPE html><html><head><title>Label ' + productName + '</title>' +
-            '<style>' +
-            '@page { size: auto; margin: 0; }' +
-            'body { font-family: Arial, sans-serif; text-align: center; padding: 16px; margin: 0; background: #fff; }' +
-            '.barcode-card { display: inline-block; border: 1px dashed #555; padding: 12px 18px; border-radius: 8px; max-width: 290px; }' +
-            '.store-title { font-size: 10px; font-weight: bold; color: #555; text-transform: uppercase; letter-spacing: 0.5px; }' +
-            '.prod-title { font-size: 13px; font-weight: bold; margin: 4px 0; color: #000; line-height: 1.25; }' +
-            '.price-title { font-size: 16px; font-weight: bold; color: #000; margin-top: 4px; }' +
-            'svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }' +
-            '</style></head><body>' +
-            '<div class="barcode-card">' +
-            '<div class="store-title">ATK POS • TOKO ALAT TULIS</div>' +
-            '<div class="prod-title">' + productName + '</div>' +
-            svgHtml +
-            '<div class="price-title">Rp ' + priceText + '</div>' +
-            '</div></body></html>');
-        printWindow.document.close();
+        const doc = iframe.contentDocument || iframe.contentWindow.document;
+        doc.body.innerHTML = '';
+        if (doc.head) {
+            doc.head.innerHTML = '';
+        }
 
-        setTimeout(function() {
-            printWindow.focus();
-            printWindow.print();
-            printWindow.close();
-        }, 350);
+        const style = doc.createElement('style');
+        style.type = 'text/css';
+        style.textContent = '@page { size: auto; margin: 0; } ' +
+            'body { font-family: Arial, sans-serif; text-align: center; padding: 14px; margin: 0; background: #fff; } ' +
+            '.barcode-card { display: inline-block; border: 1px dashed #444; padding: 12px 16px; border-radius: 8px; max-width: 290px; } ' +
+            '.store-title { font-size: 10px; font-weight: bold; color: #555; text-transform: uppercase; letter-spacing: 0.5px; } ' +
+            '.prod-title { font-size: 13px; font-weight: bold; margin: 4px 0; color: #000; line-height: 1.25; } ' +
+            '.price-title { font-size: 16px; font-weight: bold; color: #000; margin-top: 4px; } ' +
+            'svg { max-width: 100%; height: auto; display: block; margin: 4px auto; }';
+        doc.head.appendChild(style);
+
+        const card = doc.createElement('div');
+        card.className = 'barcode-card';
+
+        const storeEl = doc.createElement('div');
+        storeEl.className = 'store-title';
+        storeEl.textContent = 'ATK POS \u2022 TOKO ALAT TULIS';
+        card.appendChild(storeEl);
+
+        const titleEl = doc.createElement('div');
+        titleEl.className = 'prod-title';
+        titleEl.textContent = productName;
+        card.appendChild(titleEl);
+
+        const cloneSvg = svgEl.cloneNode(true);
+        cloneSvg.removeAttribute('id');
+        cloneSvg.style.maxWidth = '100%';
+        cloneSvg.style.height = 'auto';
+        cloneSvg.style.display = 'block';
+        cloneSvg.style.margin = '4px auto';
+        card.appendChild(cloneSvg);
+
+        const priceEl = doc.createElement('div');
+        priceEl.className = 'price-title';
+        priceEl.textContent = 'Rp ' + priceText;
+        card.appendChild(priceEl);
+
+        doc.body.appendChild(card);
+
+        setTimeout(function () {
+            iframe.contentWindow.focus();
+            iframe.contentWindow.print();
+        }, 250);
     }
 </script>
 @endsection
