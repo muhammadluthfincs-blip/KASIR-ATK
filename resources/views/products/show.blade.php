@@ -57,6 +57,34 @@
             </div>
         </div>
 
+        <!-- Visual Scannable Barcode Card -->
+        <div class="card mb-4 border-0 shadow-sm" style="border: 1px solid #e2e8f0 !important; border-radius: 12px;">
+            <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+                <span class="fw-bold text-dark small text-uppercase">
+                    <i class="fa-solid fa-barcode text-primary me-2"></i>Barcode Fisik Produk
+                </span>
+                <span class="badge bg-light text-secondary border font-monospace" style="font-size: 0.72rem;">
+                    Code128
+                </span>
+            </div>
+            <div class="card-body text-center p-3">
+                <div class="p-3 bg-white rounded-3 border d-flex justify-content-center align-items-center mb-3" style="min-height: 90px; overflow-x: auto;">
+                    <svg id="productVisualBarcode" style="max-width: 100%; height: auto;"></svg>
+                </div>
+                <div class="d-flex gap-2 justify-content-center flex-wrap">
+                    <button type="button" class="btn btn-sm btn-primary d-flex align-items-center gap-1 shadow-sm" 
+                            onclick="printBarcodeLabel('{{ $product->barcode ?: $product->kode_barang }}', '{{ addslashes($product->nama_barang) }}', '{{ number_format($product->harga_jual, 0, ',', '.') }}', '{{ $product->kode_barang }}')">
+                        <i class="fa-solid fa-print"></i>
+                        <span>Cetak Label Stiker</span>
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1" onclick="downloadBarcode()">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Unduh SVG</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
         <!-- Pricing Card -->
         <div class="card">
             <div class="card-header bg-light">
@@ -151,5 +179,102 @@
         </div>
     </div>
 </div>
+@endsection
+
+@section('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const barcodeVal = "{{ $product->barcode ?: $product->kode_barang }}";
+        if (barcodeVal && typeof JsBarcode !== 'undefined') {
+            try {
+                JsBarcode("#productVisualBarcode", barcodeVal, {
+                    format: "CODE128",
+                    width: 2,
+                    height: 55,
+                    displayValue: true,
+                    fontSize: 14,
+                    font: "monospace",
+                    margin: 8
+                });
+            } catch(e) {
+                console.error("JsBarcode error:", e);
+            }
+        }
+    });
+
+    function printBarcodeLabel(barcodeValue, productName, priceText, skuText) {
+        const printWindow = window.open('', '_blank', 'width=450,height=420');
+        printWindow.document.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>Cetak Barcode - ${productName}</title>
+                <style>
+                    @page { size: auto; margin: 0; }
+                    body {
+                        font-family: Arial, sans-serif;
+                        text-align: center;
+                        padding: 15px;
+                        margin: 0;
+                        background: #fff;
+                    }
+                    .barcode-card {
+                        display: inline-block;
+                        border: 1px dashed #777;
+                        padding: 12px 18px;
+                        border-radius: 8px;
+                        max-width: 280px;
+                    }
+                    .store-title { font-size: 10px; font-weight: bold; color: #555; text-transform: uppercase; letter-spacing: 0.5px; }
+                    .prod-title { font-size: 13px; font-weight: bold; margin: 4px 0; color: #000; line-height: 1.25; }
+                    .price-title { font-size: 16px; font-weight: bold; color: #000; margin-top: 4px; }
+                    svg { max-width: 100%; height: auto; }
+                </style>
+            </head>
+            <body>
+                <div class="barcode-card">
+                    <div class="store-title">ATK POS • PERLENGKAPAN ALAT TULIS</div>
+                    <div class="prod-title">${productName}</div>
+                    <svg id="printSvg"></svg>
+                    <div class="price-title">Rp ${priceText}</div>
+                </div>
+                <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"><\/script>
+                <script>
+                    window.onload = function() {
+                        JsBarcode("#printSvg", "${barcodeValue}", {
+                            format: "CODE128",
+                            width: 2,
+                            height: 55,
+                            displayValue: true,
+                            fontSize: 13,
+                            font: "monospace",
+                            margin: 6
+                        });
+                        setTimeout(function() {
+                            window.print();
+                            window.close();
+                        }, 400);
+                    };
+                <\/script>
+            </body>
+            </html>
+        `);
+        printWindow.document.close();
+    }
+
+    function downloadBarcode() {
+        const svg = document.getElementById("productVisualBarcode");
+        if (!svg) return;
+        const svgData = new XMLSerializer().serializeToString(svg);
+        const svgBlob = new Blob([svgData], { type: "image/svg+xml;charset=utf-8" });
+        const svgUrl = URL.createObjectURL(svgBlob);
+        const downloadLink = document.createElement("a");
+        downloadLink.href = svgUrl;
+        downloadLink.download = "barcode_{{ $product->kode_barang }}.svg";
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        document.body.removeChild(downloadLink);
+    }
+</script>
 @endsection
 

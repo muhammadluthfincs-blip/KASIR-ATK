@@ -97,9 +97,12 @@
                         <td>
                             <div class="font-monospace fw-bold text-dark" style="font-size: 0.88rem;">{{ $prod->kode_barang }}</div>
                             <div class="small text-muted font-monospace d-flex align-items-center gap-1" style="font-size: 0.75rem;">
-                                <span style="letter-spacing: -1px; font-weight: 700; color: #64748b;">||||||</span>
+                                <i class="fa-solid fa-barcode text-primary"></i>
                                 <span>{{ $prod->barcode ?? $prod->kode_barang }}</span>
                             </div>
+                            <button type="button" class="btn btn-link p-0 text-decoration-none d-inline-flex align-items-center gap-1 mt-1 text-primary fw-medium" style="font-size: 0.72rem;" data-bs-toggle="modal" data-bs-target="#quickDetailModal{{ $prod->id }}" title="Lihat Barcode Garis & Cetak Label">
+                                <i class="fa-solid fa-eye"></i> <span>Lihat Barcode</span>
+                            </button>
                         </td>
                         <td>
                             <div class="fw-semibold text-dark" style="font-size: 0.9rem;">
@@ -185,9 +188,19 @@
                                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                         </div>
                                         <div class="modal-body p-4">
-                                            <div class="text-center mb-3 p-3 bg-light rounded-3 border">
-                                                <div class="font-monospace fs-4 fw-bold text-dark" style="letter-spacing: 2px;">{{ $prod->barcode ?? $prod->kode_barang }}</div>
-                                                <small class="text-muted font-monospace">Barcode / SKU Resmi Toko</small>
+                                            <div class="text-center mb-3 p-3 bg-white rounded-3 border shadow-sm">
+                                                <div class="small text-muted text-uppercase fw-semibold mb-1" style="font-size: 0.7rem; letter-spacing: 0.5px;">
+                                                    <i class="fa-solid fa-barcode text-primary me-1"></i>Barcode Fisik Produk (Bisa di-scan kamera HP)
+                                                </div>
+                                                <div class="d-flex justify-content-center align-items-center mb-2" style="overflow-x: auto; min-height: 65px;">
+                                                    <svg class="barcode-svg" data-barcode="{{ $prod->barcode ?: $prod->kode_barang }}" style="max-width: 100%; height: 58px;"></svg>
+                                                </div>
+                                                <div class="d-flex justify-content-center gap-2 mt-2">
+                                                    <button type="button" class="btn btn-sm btn-outline-primary py-1 px-3" style="font-size: 0.78rem;" 
+                                                            onclick="printSingleBarcode('{{ $prod->barcode ?: $prod->kode_barang }}', '{{ addslashes($prod->nama_barang) }}', '{{ number_format($prod->harga_jual, 0, ',', '.') }}')">
+                                                        <i class="fa-solid fa-print me-1"></i> Cetak Stiker Label
+                                                    </button>
+                                                </div>
                                             </div>
 
                                             <div class="mb-3">
@@ -264,4 +277,102 @@
     </div>
     @endif
 </div>
+@endsection
+
+@section('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        function renderAllBarcodes() {
+            if (typeof JsBarcode === 'undefined') return;
+            document.querySelectorAll('.barcode-svg').forEach(function(el) {
+                const val = el.getAttribute('data-barcode');
+                if (val && !el.hasAttribute('data-rendered')) {
+                    try {
+                        JsBarcode(el, val, {
+                            format: "CODE128",
+                            width: 2,
+                            height: 50,
+                            displayValue: true,
+                            fontSize: 12,
+                            font: "monospace",
+                            margin: 4
+                        });
+                        el.setAttribute('data-rendered', 'true');
+                    } catch(e) {
+                        console.error("JsBarcode error:", e);
+                    }
+                }
+            });
+        }
+
+        renderAllBarcodes();
+
+        // Re-render when any modal is opened
+        document.querySelectorAll('.modal').forEach(function(m) {
+            m.addEventListener('shown.bs.modal', function () {
+                renderAllBarcodes();
+            });
+        });
+    });
+
+    function printSingleBarcode(barcodeValue, productName, priceText) {
+        const printWindow = window.open('', '_blank', 'width=460,height=440');
+        printWindow.document.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>Cetak Label Barcode - ${productName}</title>
+                <style>
+                    @page { size: auto; margin: 0; }
+                    body {
+                        font-family: Arial, sans-serif;
+                        text-align: center;
+                        padding: 16px;
+                        margin: 0;
+                        background: #fff;
+                    }
+                    .barcode-card {
+                        display: inline-block;
+                        border: 1px dashed #555;
+                        padding: 12px 18px;
+                        border-radius: 8px;
+                        max-width: 290px;
+                    }
+                    .store-title { font-size: 10px; font-weight: bold; color: #555; text-transform: uppercase; letter-spacing: 0.5px; }
+                    .prod-title { font-size: 13px; font-weight: bold; margin: 4px 0; color: #000; line-height: 1.25; }
+                    .price-title { font-size: 16px; font-weight: bold; color: #000; margin-top: 4px; }
+                    svg { max-width: 100%; height: auto; }
+                </style>
+            </head>
+            <body>
+                <div class="barcode-card">
+                    <div class="store-title">ATK POS • TOKO ALAT TULIS</div>
+                    <div class="prod-title">${productName}</div>
+                    <svg id="printSvg"></svg>
+                    <div class="price-title">Rp ${priceText}</div>
+                </div>
+                <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"><\/script>
+                <script>
+                    window.onload = function() {
+                        JsBarcode("#printSvg", "${barcodeValue}", {
+                            format: "CODE128",
+                            width: 2,
+                            height: 55,
+                            displayValue: true,
+                            fontSize: 13,
+                            font: "monospace",
+                            margin: 6
+                        });
+                        setTimeout(function() {
+                            window.print();
+                            window.close();
+                        }, 400);
+                    };
+                <\/script>
+            </body>
+            </html>
+        `);
+        printWindow.document.close();
+    }
+</script>
 @endsection

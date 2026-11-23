@@ -157,16 +157,21 @@
 <div class="row g-3">
     <!-- Left Column: Product Search & Catalog -->
     <div class="col-xxl-8 col-xl-7 col-lg-7 col-12">
-        <!-- Search & Barcode Input -->
+        <!-- Search & Barcode Input with Camera Scanner Button -->
         <div class="card mb-3 shadow-sm border-0 bg-white" style="border: 1px solid #e2e8f0 !important;">
             <div class="card-body p-2 p-sm-3">
                 <div class="input-group">
-                    <span class="input-group-text bg-white border-end-0 text-primary ps-3">
+                    <span class="input-group-text bg-white border-end-0 text-primary ps-3 d-none d-sm-flex">
                         <i class="fa-solid fa-barcode fs-4"></i>
                     </span>
-                    <input type="text" id="posSearchInput" class="form-control form-control-lg border-start-0 ps-1" placeholder="Ketik nama, kode barang, atau scan barcode..." autofocus autocomplete="off">
+                    <input type="text" id="posSearchInput" class="form-control form-control-lg border-start-0 ps-2" placeholder="Ketik nama, kode, atau scan..." autofocus autocomplete="off">
                     <button class="btn btn-outline-secondary" type="button" id="clearSearchBtn" title="Bersihkan pencarian">
                         <i class="fa-solid fa-xmark"></i>
+                    </button>
+                    <!-- Tombol Buka Kamera Scanner (Sangat berguna di HP) -->
+                    <button class="btn btn-primary px-3 d-flex align-items-center gap-2 shadow-sm" type="button" id="btnOpenScanner" title="Scan Barcode via Kamera HP/Webcam">
+                        <i class="fa-solid fa-camera fs-5"></i>
+                        <span class="fw-semibold d-none d-sm-inline">Scan Kamera</span>
                     </button>
                 </div>
             </div>
@@ -471,6 +476,34 @@
                         <i class="fa-solid fa-print me-1"></i> Cetak Struk
                     </button>
                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Camera Barcode Scanner -->
+<div class="modal fade" id="cameraScannerModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
+            <div class="modal-header bg-dark text-white py-3 px-4 border-0">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="spinner-grow spinner-grow-sm text-danger" role="status"></div>
+                    <h6 class="modal-title fw-bold mb-0">Pemindai Barcode Kamera HP</h6>
+                </div>
+                <button type="button" class="btn-close btn-close-white" id="btnCloseScanner" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0 bg-black text-center position-relative">
+                <!-- Video Scanner Viewport -->
+                <div id="cameraScannerViewport" style="width: 100%; min-height: 280px; max-height: 380px; background: #000;"></div>
+                
+                <!-- Laser Target Guide Overlay -->
+                <div class="position-absolute top-50 start-50 translate-middle" style="width: 250px; height: 140px; border: 2px dashed #3b82f6; border-radius: 12px; box-shadow: 0 0 0 9999px rgba(0,0,0,0.45); z-index: 10; pointer-events: none;">
+                    <div style="position: absolute; top: 50%; left: 0; right: 0; height: 2px; background: rgba(239, 68, 68, 0.9); box-shadow: 0 0 8px #ef4444;"></div>
+                </div>
+            </div>
+            <div class="modal-footer bg-light py-2 px-3 border-top d-flex justify-content-between align-items-center">
+                <small class="text-muted"><i class="fa-solid fa-info-circle me-1"></i>Arahkan kamera ke barcode di monitor atau kemasan barang</small>
+                <button type="button" class="btn btn-sm btn-secondary" id="btnCancelScanner">Tutup</button>
             </div>
         </div>
     </div>
@@ -888,6 +921,152 @@
         renderCart();
         window.location.reload(); // Refresh next TRX number & updated stock
     }
+
+    // Camera Barcode Scanner Logic with html5-qrcode
+    let html5QrScanner = null;
+    let isScannerRunning = false;
+    let cameraModalInstance = null;
+
+    // Web Audio API Cashier Beep Synthesizer
+    function playCashierBeep() {
+        try {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContext) return;
+            const audioCtx = new AudioContext();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(1760, audioCtx.currentTime); // 1760 Hz A6 note
+            gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.12);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.12);
+        } catch (e) {
+            console.log("Audio beep unavailable:", e);
+        }
+    }
+
+    function initCameraModal() {
+        if (!cameraModalInstance) {
+            const modalEl = document.getElementById('cameraScannerModal');
+            cameraModalInstance = new bootstrap.Modal(modalEl);
+            modalEl.addEventListener('hidden.bs.modal', function () {
+                stopCameraScanner();
+            });
+        }
+    }
+
+    function startCameraScanner() {
+        initCameraModal();
+        cameraModalInstance.show();
+
+        if (typeof Html5Qrcode === 'undefined') {
+            alert("Library pemindai kamera html5-qrcode belum selesai dimuat. Harap periksa koneksi internet browser Anda.");
+            return;
+        }
+
+        if (!html5QrScanner) {
+            html5QrScanner = new Html5Qrcode("cameraScannerViewport");
+        }
+
+        const config = {
+            fps: 15,
+            qrbox: { width: 250, height: 140 },
+            aspectRatio: 1.333334
+        };
+
+        // Try environment (back) camera first, fallback to user camera
+        html5QrScanner.start(
+            { facingMode: "environment" },
+            config,
+            (decodedText) => {
+                const query = decodedText.trim();
+                console.log("Barcode kamera terdeteksi:", query);
+
+                playCashierBeep();
+
+                // Stop scanner and close modal immediately
+                stopCameraScanner();
+                cameraModalInstance.hide();
+
+                // Find matching product in local database
+                const match = productsData.find(p =>
+                    (p.barcode && p.barcode.toLowerCase() === query.toLowerCase()) ||
+                    (p.kode_barang && p.kode_barang.toLowerCase() === query.toLowerCase())
+                );
+
+                if (match) {
+                    addToCart(match.id);
+                    // Mobile notification toast or feedback
+                    const toast = document.createElement('div');
+                    toast.className = 'alert alert-success position-fixed top-0 start-50 translate-middle-x mt-3 shadow-lg z-3';
+                    toast.style.zIndex = '9999';
+                    toast.innerHTML = `<i class="fa-solid fa-circle-check me-2"></i><strong>${match.nama_barang}</strong> berhasil discan & masuk keranjang!`;
+                    document.body.appendChild(toast);
+                    setTimeout(() => toast.remove(), 2500);
+                } else {
+                    alert(`Barcode '${query}' berhasil terbaca, namun produk tidak ditemukan dalam data ATK.`);
+                }
+            },
+            (errorMessage) => {
+                // scanning frame in progress
+            }
+        ).then(() => {
+            isScannerRunning = true;
+        }).catch(err => {
+            console.error("Camera start error:", err);
+            // Fallback try without facingMode constraint if environment camera fails
+            html5QrScanner.start(
+                true, // any camera available
+                config,
+                (decodedText) => {
+                    const query = decodedText.trim();
+                    playCashierBeep();
+                    stopCameraScanner();
+                    cameraModalInstance.hide();
+                    const match = productsData.find(p =>
+                        (p.barcode && p.barcode.toLowerCase() === query.toLowerCase()) ||
+                        (p.kode_barang && p.kode_barang.toLowerCase() === query.toLowerCase())
+                    );
+                    if (match) {
+                        addToCart(match.id);
+                    } else {
+                        alert(`Barcode '${query}' tidak ditemukan dalam katalog.`);
+                    }
+                },
+                () => {}
+            ).then(() => {
+                isScannerRunning = true;
+            }).catch(fallbackErr => {
+                alert("Gagal mengakses kamera:\n" + fallbackErr + "\nPastikan Anda mengizinkan akses kamera (Permission) di browser HP.");
+                cameraModalInstance.hide();
+            });
+        });
+    }
+
+    function stopCameraScanner() {
+        if (html5QrScanner && isScannerRunning) {
+            html5QrScanner.stop().then(() => {
+                isScannerRunning = false;
+            }).catch(err => {
+                console.error("Error stopping camera scanner:", err);
+            });
+        }
+    }
+
+    document.getElementById('btnOpenScanner').addEventListener('click', startCameraScanner);
+    document.getElementById('btnCloseScanner').addEventListener('click', () => {
+        stopCameraScanner();
+        initCameraModal();
+        cameraModalInstance.hide();
+    });
+    document.getElementById('btnCancelScanner').addEventListener('click', () => {
+        stopCameraScanner();
+        initCameraModal();
+        cameraModalInstance.hide();
+    });
 </script>
 @endsection
 
