@@ -80,9 +80,34 @@
                 <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2 bg-light">
                     <span class="fw-bold"><i class="fa-solid fa-boxes-packing text-primary me-2"></i>Daftar Barang yang Dibeli</span>
                     <button type="button" class="btn btn-sm btn-success" id="addRowBtn">
-                        <i class="fa-solid fa-plus me-1"></i> Tambah Baris Barang
+                        <i class="fa-solid fa-plus me-1"></i> Tambah Baris Manual
                     </button>
                 </div>
+
+                <!-- Input Scan Barcode & Tombol Kamera untuk Restock Cepat -->
+                <div class="p-3 bg-white border-bottom">
+                    <div class="row g-2 align-items-center">
+                        <div class="col-sm-8 col-12">
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-primary"><i class="fa-solid fa-barcode fs-5"></i></span>
+                                <input type="text" id="barcodeScanInput" class="form-control font-monospace" placeholder="Scan barcode kemasan fisik / alat scanner tembak..." autocomplete="off">
+                                <button type="button" class="btn btn-outline-secondary" id="clearScanInputBtn" title="Bersihkan">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </div>
+                            <small class="text-muted d-block mt-1" style="font-size: 0.75rem;">
+                                <i class="fa-solid fa-circle-info text-primary me-1"></i>Arahkan scanner tembak ke sini, atau klik tombol kamera di sebelah kanan.
+                            </small>
+                        </div>
+                        <div class="col-sm-4 col-12">
+                            <button type="button" class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2 shadow-sm py-2" id="btnOpenPurchaseScanner" title="Scan Barcode via Kamera HP/Webcam">
+                                <i class="fa-solid fa-camera fs-5"></i>
+                                <span class="fw-semibold">Scan Kamera HP</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="card-body p-0">
                     <div class="table-responsive">
                         <table class="table table-bordered align-middle mb-0" id="itemsTable">
@@ -113,14 +138,188 @@
         </div>
     </div>
 </form>
+
+<!-- Modal Camera Scanner untuk Barang Masuk -->
+<div class="modal fade" id="purchaseScannerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-dark text-white py-2 px-3">
+                <h6 class="modal-title fs-6 d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-camera text-primary"></i>
+                    <span>Scan Barcode Kemasan Barang Masuk</span>
+                </h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close" id="btnClosePurchaseScanner"></button>
+            </div>
+            <div class="modal-body p-0 text-center bg-black position-relative" style="min-height: 280px;">
+                <div id="purchaseCameraViewport" style="width: 100%;"></div>
+                <div class="position-absolute top-50 start-50 translate-middle" style="width: 250px; height: 140px; border: 2px dashed #3b82f6; border-radius: 12px; box-shadow: 0 0 0 9999px rgba(0,0,0,0.45); z-index: 10; pointer-events: none;">
+                    <div style="position: absolute; top: 50%; left: 0; right: 0; height: 2px; background: rgba(239, 68, 68, 0.9); box-shadow: 0 0 8px #ef4444;"></div>
+                </div>
+            </div>
+            <div class="modal-footer bg-light py-2 px-3 border-top d-flex justify-content-between align-items-center">
+                <small class="text-muted"><i class="fa-solid fa-info-circle me-1"></i>Arahkan kamera ke barcode kemasan barang supplier</small>
+                <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
 
 @section('scripts')
 <script>
-    // Products dataset for select options
+    // Products dataset for select options & barcode search
     const availableProducts = {!! json_encode($products) !!};
 
     let rowIndex = 0;
+    let purchaseQrScanner = null;
+    let purchaseModalInstance = null;
+
+    // Web Audio Beep Synthesizer
+    function playBeepSound() {
+        try {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContext) return;
+            const audioCtx = new AudioContext();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(1760, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.12);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.12);
+        } catch (e) {
+            console.log("Audio beep unavailable:", e);
+        }
+    }
+
+    function showScanFeedback(text, isSuccess = true) {
+        const toast = document.createElement('div');
+        toast.className = `alert ${isSuccess ? 'alert-success' : 'alert-danger'} position-fixed top-0 start-50 translate-middle-x mt-3 shadow-lg z-3`;
+        toast.style.zIndex = '99999';
+        toast.innerHTML = `<i class="fa-solid ${isSuccess ? 'fa-circle-check text-success' : 'fa-circle-xmark text-danger'} me-2"></i><strong>${text}</strong>`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2500);
+    }
+
+    function processBarcodeScan(barcodeStr) {
+        if (!barcodeStr) return;
+        const query = barcodeStr.trim().toLowerCase();
+        const match = availableProducts.find(p =>
+            (p.barcode && p.barcode.toLowerCase() === query) ||
+            (p.kode_barang && p.kode_barang.toLowerCase() === query)
+        );
+
+        if (match) {
+            playBeepSound();
+
+            // Check if item is already present in an existing row
+            let existingRow = null;
+            document.querySelectorAll('#itemsBody tr').forEach(tr => {
+                const select = tr.querySelector('.product-select');
+                if (select && parseInt(select.value) === match.id) {
+                    existingRow = tr;
+                }
+            });
+
+            if (existingRow) {
+                const qtyInput = existingRow.querySelector('.qty-input');
+                const currentQty = parseInt(qtyInput.value) || 0;
+                qtyInput.value = currentQty + 1;
+                const rId = existingRow.id.replace('row-', '');
+                calcSubtotal(rId);
+            } else {
+                // Check if the current first row is empty / unselected
+                let emptyRow = null;
+                document.querySelectorAll('#itemsBody tr').forEach(tr => {
+                    const select = tr.querySelector('.product-select');
+                    if (select && (!select.value || select.value === '')) {
+                        emptyRow = tr;
+                    }
+                });
+
+                let targetIndex;
+                if (emptyRow) {
+                    targetIndex = emptyRow.id.replace('row-', '');
+                } else {
+                    addRow();
+                    targetIndex = rowIndex - 1;
+                }
+
+                const targetRow = document.getElementById(`row-${targetIndex}`);
+                const select = targetRow.querySelector('.product-select');
+                select.value = match.id;
+                onProductChange(targetIndex);
+            }
+
+            showScanFeedback(`Barang terdeteksi: ${match.nama_barang}`);
+        } else {
+            showScanFeedback(`Barcode '${barcodeStr}' tidak ditemukan dalam katalog barang!`, false);
+        }
+    }
+
+    function initPurchaseCameraModal() {
+        if (!purchaseModalInstance) {
+            const modalEl = document.getElementById('purchaseScannerModal');
+            purchaseModalInstance = new bootstrap.Modal(modalEl);
+            modalEl.addEventListener('hidden.bs.modal', function () {
+                stopPurchaseCamera();
+            });
+        }
+    }
+
+    function startPurchaseCamera() {
+        initPurchaseCameraModal();
+        purchaseModalInstance.show();
+
+        if (typeof Html5Qrcode === 'undefined') {
+            alert("Library pemindai kamera belum selesai dimuat. Harap periksa koneksi internet Anda.");
+            return;
+        }
+
+        if (!purchaseQrScanner) {
+            purchaseQrScanner = new Html5Qrcode("purchaseCameraViewport");
+        }
+
+        const config = {
+            fps: 15,
+            qrbox: { width: 250, height: 140 },
+            aspectRatio: 1.333334
+        };
+
+        purchaseQrScanner.start(
+            { facingMode: "environment" },
+            config,
+            (decodedText) => {
+                stopPurchaseCamera();
+                purchaseModalInstance.hide();
+                processBarcodeScan(decodedText);
+            },
+            () => {}
+        ).catch(err => {
+            console.error("Camera error:", err);
+            purchaseQrScanner.start(
+                {},
+                config,
+                (decodedText) => {
+                    stopPurchaseCamera();
+                    purchaseModalInstance.hide();
+                    processBarcodeScan(decodedText);
+                },
+                () => {}
+            ).catch(e => {
+                alert("Gagal mengakses kamera perangkat: " + (e.message || e));
+            });
+        });
+    }
+
+    function stopPurchaseCamera() {
+        if (purchaseQrScanner && purchaseQrScanner.isScanning) {
+            purchaseQrScanner.stop().catch(err => console.log(err));
+        }
+    }
 
     function createProductOptions() {
         let options = '<option value="">-- Pilih Barang ATK --</option>';
@@ -222,6 +421,34 @@
     }
 
     document.getElementById('addRowBtn').addEventListener('click', addRow);
+
+    // Barcode scanner input handlers
+    const scanInput = document.getElementById('barcodeScanInput');
+    if (scanInput) {
+        scanInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const val = this.value.trim();
+                if (val) {
+                    processBarcodeScan(val);
+                    this.value = '';
+                }
+            }
+        });
+    }
+
+    const clearBtn = document.getElementById('clearScanInputBtn');
+    if (clearBtn && scanInput) {
+        clearBtn.addEventListener('click', function () {
+            scanInput.value = '';
+            scanInput.focus();
+        });
+    }
+
+    const openScannerBtn = document.getElementById('btnOpenPurchaseScanner');
+    if (openScannerBtn) {
+        openScannerBtn.addEventListener('click', startPurchaseCamera);
+    }
 
     // Initial first row
     document.addEventListener('DOMContentLoaded', function () {
