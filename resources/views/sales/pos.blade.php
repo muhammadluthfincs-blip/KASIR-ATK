@@ -849,15 +849,48 @@
                 catatan: ''
             };
 
-            const response = await fetch("{{ route('sales.store') }}", {
+            const csrfTokenMeta = document.querySelector('meta[name="csrf-token"]');
+            const csrfToken = csrfTokenMeta ? csrfTokenMeta.getAttribute('content') : '';
+
+            // Gunakan URL relatif agar request selalu mengikuti domain/tunnel HTTPS yang sedang aktif
+            const checkoutUrl = "{{ route('sales.store', [], false) }}";
+
+            const response = await fetch(checkoutUrl, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                    'Accept': 'application/json'
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
                 },
                 body: JSON.stringify(payload)
             });
+
+            // Tangani status HTTP jika non-200
+            if (!response.ok) {
+                let errorMsg = `Gagal memproses transaksi (HTTP ${response.status})`;
+                try {
+                    const errData = await response.json();
+                    if (errData && errData.message) {
+                        errorMsg = errData.message;
+                    }
+                } catch (e) {
+                    if (response.status === 419) {
+                        errorMsg = 'Sesi telah kedaluwarsa atau token CSRF tidak valid. Silakan muat ulang halaman.';
+                    } else if (response.status === 500) {
+                        errorMsg = 'Terjadi kesalahan pada server saat memproses transaksi (Error 500). Silakan coba lagi.';
+                    } else if (response.status === 403) {
+                        errorMsg = 'Akses ditolak. Anda tidak memiliki izin untuk menyimpan transaksi.';
+                    }
+                }
+
+                // Kembalikan tombol ke kondisi semula sebelum memunculkan dialog peringatan
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-circle-check fs-5"></i> <span class="fw-bold">Bayar & Simpan Transaksi</span>`;
+
+                alert('Pemberitahuan Kasir:\n' + errorMsg);
+                return;
+            }
 
             const result = await response.json();
 
@@ -897,11 +930,25 @@
                 const modal = new bootstrap.Modal(document.getElementById('receiptModal'));
                 modal.show();
             } else {
-                alert('Gagal: ' + (result.message || 'Terjadi kesalahan'));
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-circle-check fs-5"></i> <span class="fw-bold">Bayar & Simpan Transaksi</span>`;
+                alert('Pemberitahuan Kasir:\n' + (result.message || 'Terjadi kesalahan saat memproses data'));
             }
         } catch (error) {
-            console.error(error);
-            alert('Terjadi kesalahan jaringan atau server: ' + error.message);
+            console.error('POS Checkout Error:', error);
+
+            // Kembalikan tombol ke kondisi semula agar tidak macet di status "Memproses..."
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-circle-check fs-5"></i> <span class="fw-bold">Bayar & Simpan Transaksi</span>`;
+
+            let userMsg = 'Terjadi kesalahan jaringan atau server saat menghubungi sistem kasir.';
+            if (error.name === 'TypeError' || (error.message && error.message.toLowerCase().includes('fetch'))) {
+                userMsg = 'Gagal terhubung ke server (Failed to fetch). Mohon pastikan koneksi internet ponsel stabil dan tunnel server kasir tetap berjalan aktif.';
+            } else {
+                userMsg = 'Terjadi kendala: ' + (error.message || 'Tidak dapat menyelesaikan transaksi');
+            }
+
+            alert('Pemberitahuan Kasir:\n' + userMsg);
         } finally {
             btn.disabled = false;
             btn.innerHTML = `<i class="fa-solid fa-circle-check fs-5"></i> <span class="fw-bold">Bayar & Simpan Transaksi</span>`;
@@ -910,7 +957,13 @@
 
     function printReceiptPopup() {
         if (currentReceiptUrl) {
-            window.open(currentReceiptUrl, '_blank', 'width=420,height=600');
+            // Pastikan URL struk relatif agar selalu mengikuti origin/domain yang aktif
+            let printUrl = currentReceiptUrl;
+            try {
+                const parsed = new URL(currentReceiptUrl, window.location.origin);
+                printUrl = parsed.pathname + parsed.search;
+            } catch (e) {}
+            window.open(printUrl, '_blank', 'width=420,height=600');
         }
     }
 

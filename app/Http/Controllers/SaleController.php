@@ -158,7 +158,7 @@ class SaleController extends Controller
                     'success' => true,
                     'message' => 'Transaksi berhasil disimpan!',
                     'sale' => $sale,
-                    'receipt_url' => route('sales.receipt', $sale->id),
+                    'receipt_url' => route('sales.receipt', $sale->id, false),
                 ]);
             }
 
