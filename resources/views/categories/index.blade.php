@@ -156,9 +156,7 @@
 
     @if($categories->hasPages())
     <div class="card-footer bg-white border-top py-3">
-        <div class="d-flex justify-content-center align-items-center flex-wrap mobile-pagination">
-            {{ $categories->links('pagination::bootstrap-5') }}
-        </div>
+        {{ $categories->links('pagination::bootstrap-5') }}
     </div>
     @endif
 </div>

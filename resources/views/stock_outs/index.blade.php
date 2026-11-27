@@ -106,7 +106,7 @@
     </div>
 
     @if($transactions->hasPages())
-    <div class="card-footer bg-white border-top-0 py-3">
+    <div class="card-footer bg-white border-top py-3">
         {{ $transactions->links('pagination::bootstrap-5') }}
     </div>
     @endif

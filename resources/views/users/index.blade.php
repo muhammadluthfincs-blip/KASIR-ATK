@@ -228,9 +228,7 @@
 
     @if($users->hasPages())
     <div class="card-footer bg-white border-top py-3">
-        <div class="d-flex justify-content-center align-items-center flex-wrap mobile-pagination">
-            {{ $users->links('pagination::bootstrap-5') }}
-        </div>
+        {{ $users->links('pagination::bootstrap-5') }}
     </div>
     @endif
 </div>

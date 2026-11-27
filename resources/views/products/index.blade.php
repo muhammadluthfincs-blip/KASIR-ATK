@@ -81,7 +81,7 @@
                 </select>
             </div>
             <div class="col-lg-2 col-md-3 col-6 d-flex gap-2">
-                <button type="submit" class="btn btn-sm btn-primary w-100 d-flex align-items-center justify-content-center gap-1 shadow-sm">
+                <button type="submit" class="btn btn-sm btn-primary w-100 d-flex align-items-center justify-content-center gap-1 shadow-sm text-nowrap">
                     <i class="fa-solid fa-filter"></i>
                     <span>Filter</span>
                 </button>
@@ -103,7 +103,7 @@
             <span class="badge bg-light text-secondary border fw-medium px-2 py-1" style="font-size: 0.75rem;">Total {{ $products->total() }} barang</span>
         </div>
         @if(auth()->user()->role === 'admin')
-        <a href="{{ route('products.create') }}" class="btn btn-sm btn-primary d-flex align-items-center gap-2 shadow-sm">
+        <a href="{{ route('products.create') }}" class="btn btn-sm btn-primary d-flex align-items-center gap-2 shadow-sm text-nowrap">
             <i class="fa-solid fa-plus"></i>
             <span>Tambah Produk Baru</span>
         </a>
@@ -401,9 +401,7 @@
 
     @if($products->hasPages())
     <div class="card-footer bg-white border-top py-3">
-        <div class="d-flex justify-content-center align-items-center flex-wrap mobile-pagination">
-            {{ $products->links('pagination::bootstrap-5') }}
-        </div>
+        {{ $products->links('pagination::bootstrap-5') }}
     </div>
     @endif
 </div>

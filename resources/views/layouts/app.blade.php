@@ -385,6 +385,38 @@
             -webkit-overflow-scrolling: touch;
         }
 
+        /* Global Responsive & Zoom Resilience */
+        .pagination {
+            flex-wrap: wrap;
+            margin-bottom: 0;
+            gap: 2px;
+        }
+        .pagination .page-item .page-link {
+            min-width: 32px;
+            text-align: center;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 32px;
+            padding: 0 8px;
+            font-size: 0.82rem;
+            border-radius: 6px !important;
+            margin: 0 1px;
+        }
+        .pagination .page-item.active .page-link {
+            background-color: var(--atk-primary);
+            border-color: var(--atk-primary);
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+        }
+        .card-footer {
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .mobile-pagination {
+            width: 100%;
+        }
+
         /* Mobile Responsive */
         @media (max-width: 991.98px) {
             #sidebar-wrapper {
