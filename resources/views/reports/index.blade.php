@@ -120,9 +120,9 @@
                             <td>{{ $sale->tanggal_transaksi->format('d/m/Y H:i') }}</td>
                             <td>{{ $sale->user->name ?? '-' }}</td>
                             <td class="text-center font-monospace">{{ $sale->total_item }}</td>
-                            <td class="text-end">Rp {{ number_format($sale->subtotal, 0, ',', '.') }}</td>
-                            <td class="text-end text-muted">{{ $sale->diskon > 0 ? 'Rp ' . number_format($sale->diskon, 0, ',', '.') : '-' }}</td>
-                            <td class="text-end fw-bold text-primary">Rp {{ number_format($sale->total_bayar, 0, ',', '.') }}</td>
+                            <td class="text-end text-nowrap">Rp&nbsp;{{ number_format($sale->subtotal, 0, ',', '.') }}</td>
+                            <td class="text-end text-muted text-nowrap">{{ $sale->diskon > 0 ? 'Rp ' . number_format($sale->diskon, 0, ',', '.') : '-' }}</td>
+                            <td class="text-end fw-bold text-primary text-nowrap">Rp&nbsp;{{ number_format($sale->total_bayar, 0, ',', '.') }}</td>
                             <td><span class="badge bg-light text-dark border">{{ $sale->metode_pembayaran }}</span></td>
                         </tr>
                         @empty
@@ -192,11 +192,11 @@
                                 <td>{{ $sale->tanggal_transaksi->format('d/m/Y') }}</td>
                                 <td class="fw-semibold">{{ $d->product->nama_barang ?? 'Produk Dihapus' }}</td>
                                 <td class="text-center font-monospace">{{ $d->jumlah }}</td>
-                                <td class="text-end text-muted small">Rp {{ number_format($d->harga_beli, 0, ',', '.') }}</td>
-                                <td class="text-end small">Rp {{ number_format($d->harga_jual, 0, ',', '.') }}</td>
-                                <td class="text-end text-muted">Rp {{ number_format($itemHpp, 0, ',', '.') }}</td>
-                                <td class="text-end text-dark">Rp {{ number_format($itemJual, 0, ',', '.') }}</td>
-                                <td class="text-end fw-bold text-success">Rp {{ number_format($itemProfit, 0, ',', '.') }}</td>
+                                <td class="text-end text-muted small text-nowrap">Rp&nbsp;{{ number_format($d->harga_beli, 0, ',', '.') }}</td>
+                                <td class="text-end small text-nowrap">Rp&nbsp;{{ number_format($d->harga_jual, 0, ',', '.') }}</td>
+                                <td class="text-end text-muted text-nowrap">Rp&nbsp;{{ number_format($itemHpp, 0, ',', '.') }}</td>
+                                <td class="text-end text-dark text-nowrap">Rp&nbsp;{{ number_format($itemJual, 0, ',', '.') }}</td>
+                                <td class="text-end fw-bold text-success text-nowrap">Rp&nbsp;{{ number_format($itemProfit, 0, ',', '.') }}</td>
                             </tr>
                             @endforeach
                         @empty
@@ -244,7 +244,7 @@
                                     {{ $p->status_pembayaran }}
                                 </span>
                             </td>
-                            <td class="text-end fw-bold text-dark">Rp {{ number_format($p->total_pembelian, 0, ',', '.') }}</td>
+                            <td class="text-end fw-bold text-dark text-nowrap">Rp&nbsp;{{ number_format($p->total_pembelian, 0, ',', '.') }}</td>
                         </tr>
                         @empty
                         <tr>
@@ -347,11 +347,11 @@
                             <td class="fw-semibold">{{ $prod->nama_barang }}</td>
                             <td><span class="badge bg-light text-secondary border">{{ $prod->category->name ?? '-' }}</span></td>
                             <td>{{ $prod->satuan }}</td>
-                            <td class="text-end text-muted small">Rp {{ number_format($prod->harga_beli, 0, ',', '.') }}</td>
-                            <td class="text-end text-muted small">Rp {{ number_format($prod->harga_jual, 0, ',', '.') }}</td>
+                            <td class="text-end text-muted small text-nowrap">Rp&nbsp;{{ number_format($prod->harga_beli, 0, ',', '.') }}</td>
+                            <td class="text-end text-muted small text-nowrap">Rp&nbsp;{{ number_format($prod->harga_jual, 0, ',', '.') }}</td>
                             <td class="text-center font-monospace fw-bold {{ $prod->stok <= 0 ? 'text-danger' : 'text-dark' }}">{{ $prod->stok }}</td>
-                            <td class="text-end fw-semibold">Rp {{ number_format($prod->stok * $prod->harga_beli, 0, ',', '.') }}</td>
-                            <td class="text-end fw-bold text-primary">Rp {{ number_format($prod->stok * $prod->harga_jual, 0, ',', '.') }}</td>
+                            <td class="text-end fw-semibold text-nowrap">Rp&nbsp;{{ number_format($prod->stok * $prod->harga_beli, 0, ',', '.') }}</td>
+                            <td class="text-end fw-bold text-primary text-nowrap">Rp&nbsp;{{ number_format($prod->stok * $prod->harga_jual, 0, ',', '.') }}</td>
                         </tr>
                         @endforeach
                     </tbody>
@@ -361,21 +361,22 @@
 
     @elseif($tab === 'top_products')
         <!-- TAB 6: Produk Terlaris -->
-        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center flex-wrap gap-2">
             <span class="fw-bold">Peringkat Produk Paling Laris Terjual</span>
             <span class="badge bg-success">Periode: {{ $startDate }} s/d {{ $endDate }}</span>
         </div>
         <div class="card-body p-0">
-            <div class="table-responsive">
+            <!-- Desktop Table View (Layar Tablet & Desktop >= 768px) -->
+            <div class="table-responsive d-none d-md-block">
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
                         <tr>
                             <th style="width: 70px;" class="text-center">Ranking</th>
-                            <th>Kode Barang</th>
-                            <th>Nama Produk ATK</th>
-                            <th>Kategori</th>
-                            <th class="text-center">Jumlah Terjual</th>
-                            <th class="text-end">Total Nilai Penjualan</th>
+                            <th style="min-width: 120px;">Kode Barang</th>
+                            <th style="min-width: 220px;">Nama Produk ATK</th>
+                            <th style="min-width: 140px;">Kategori</th>
+                            <th class="text-center text-nowrap" style="width: 130px; white-space: nowrap;">Jumlah Terjual</th>
+                            <th class="text-end text-nowrap" style="min-width: 150px; white-space: nowrap;">Total Nilai Penjualan</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -395,13 +396,13 @@
                             <td class="font-monospace small">{{ $item->product->kode_barang ?? '-' }}</td>
                             <td class="fw-semibold">{{ $item->product->nama_barang ?? 'Produk Dihapus' }}</td>
                             <td><span class="badge bg-light text-secondary border">{{ $item->product->category->name ?? '-' }}</span></td>
-                            <td class="text-center">
+                            <td class="text-center text-nowrap" style="white-space: nowrap;">
                                 <span class="badge bg-success bg-opacity-10 text-success fw-bold px-3 py-1 fs-6">
                                     {{ $item->total_sold }} {{ $item->product->satuan ?? 'unit' }}
                                 </span>
                             </td>
-                            <td class="text-end fw-bold text-primary fs-6">
-                                Rp {{ number_format($item->total_revenue, 0, ',', '.') }}
+                            <td class="text-end fw-bold text-primary fs-6 text-nowrap" style="white-space: nowrap;">
+                                Rp&nbsp;{{ number_format($item->total_revenue, 0, ',', '.') }}
                             </td>
                         </tr>
                         @empty
@@ -411,6 +412,60 @@
                         @endforelse
                     </tbody>
                 </table>
+            </div>
+
+            <!-- Mobile Card List View (Layar Ponsel < 768px: Responsif, Rapi, Nominal Utuh Satu Baris) -->
+            <div class="d-block d-md-none p-2 bg-light">
+                <div class="d-flex flex-column gap-2">
+                    @forelse($data['topProducts'] as $rank => $item)
+                    <div class="card border-0 shadow-sm rounded-3 p-3 bg-white" style="border: 1px solid #e2e8f0 !important;">
+                        <!-- Baris Atas: Ranking & Kode / Kategori -->
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="d-flex align-items-center gap-1">
+                                @if($rank === 0)
+                                    <span class="badge bg-warning text-dark fw-bold px-2 py-1 shadow-sm" style="font-size: 0.78rem;"><i class="fa-solid fa-crown text-dark me-1"></i> Juara #1</span>
+                                @elseif($rank === 1)
+                                    <span class="badge bg-secondary text-white fw-bold px-2 py-1" style="font-size: 0.75rem;">#2 Terlaris</span>
+                                @elseif($rank === 2)
+                                    <span class="badge bg-danger bg-opacity-75 text-white fw-bold px-2 py-1" style="font-size: 0.75rem;">#3 Terlaris</span>
+                                @else
+                                    <span class="badge bg-light text-secondary border fw-bold px-2 py-1 font-monospace" style="font-size: 0.75rem;">#{{ $rank + 1 }}</span>
+                                @endif
+                                <span class="badge bg-light text-muted border font-monospace" style="font-size: 0.72rem;">{{ $item->product->kode_barang ?? '-' }}</span>
+                            </div>
+                            <span class="badge bg-light text-secondary border" style="font-size: 0.72rem;">
+                                {{ $item->product->category->name ?? '-' }}
+                            </span>
+                        </div>
+
+                        <!-- Nama Produk (Utuh & Terbaca Jelas, Tidak Terpotong) -->
+                        <h6 class="fw-bold text-dark mb-2 text-break" style="font-size: 0.95rem; line-height: 1.35;">
+                            {{ $item->product->nama_barang ?? 'Produk Dihapus' }}
+                        </h6>
+
+                        <!-- Kotak Terjual & Total Nilai Penjualan (Nominal 'Rp ...' Dijamin 1 Baris Utuh Tanpa Terpisah) -->
+                        <div class="p-2 bg-light rounded-2 border d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="text-muted d-block" style="font-size: 0.68rem; text-transform: uppercase;">Jumlah Terjual</span>
+                                <span class="badge bg-success bg-opacity-10 text-success fw-bold px-2 py-1" style="font-size: 0.82rem;">
+                                    <i class="fa-solid fa-bag-shopping me-1"></i>{{ $item->total_sold }} {{ $item->product->satuan ?? 'unit' }}
+                                </span>
+                            </div>
+                            <div class="text-end">
+                                <span class="text-muted d-block" style="font-size: 0.68rem; text-transform: uppercase;">Total Nilai Penjualan</span>
+                                <span class="fw-bold text-primary fs-6 text-nowrap d-inline-block" style="white-space: nowrap;">
+                                    Rp&nbsp;{{ number_format($item->total_revenue, 0, ',', '.') }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    @empty
+                    <div class="text-center py-4 text-muted bg-white rounded-3 p-3">
+                        <i class="fa-solid fa-box-open d-block fs-3 mb-2 opacity-50"></i>
+                        Tidak ada penjualan pada periode ini.
+                    </div>
+                    @endforelse
+                </div>
             </div>
         </div>
     @endif

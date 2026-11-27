@@ -372,6 +372,12 @@
             .card-header, .card-body, .card-footer {
                 padding: 12px 10px !important;
             }
+            .card-body.p-0 {
+                padding: 0 !important;
+            }
+            .text-nowrap, .nowrap-money {
+                white-space: nowrap !important;
+            }
             .stat-card {
                 padding: 10px 10px !important;
                 border-radius: 10px !important;

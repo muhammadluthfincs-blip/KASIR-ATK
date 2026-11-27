@@ -150,25 +150,25 @@
                     <table class="table table-hover align-middle mb-0">
                         <thead class="table-light">
                             <tr>
-                                <th>Barang</th>
-                                <th class="text-center">Terjual</th>
-                                <th class="text-end">Total Omset</th>
+                                <th style="min-width: 140px;">Barang</th>
+                                <th class="text-center text-nowrap" style="width: 80px; white-space: nowrap;">Terjual</th>
+                                <th class="text-end text-nowrap" style="min-width: 110px; white-space: nowrap;">Total Omset</th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse($topProducts as $item)
                             <tr>
                                 <td>
-                                    <div class="fw-semibold text-dark">{{ $item->product->nama_barang ?? 'Produk Dihapus' }}</div>
-                                    <small class="text-muted">{{ $item->product->kode_barang ?? '-' }} &bull; {{ $item->product->satuan ?? 'Pcs' }}</small>
+                                    <div class="fw-semibold text-dark text-break" style="font-size: 0.9rem; line-height: 1.35;">{{ $item->product->nama_barang ?? 'Produk Dihapus' }}</div>
+                                    <small class="text-muted d-block mt-1 font-monospace" style="font-size: 0.75rem;">{{ $item->product->kode_barang ?? '-' }} &bull; {{ $item->product->satuan ?? 'Pcs' }}</small>
                                 </td>
-                                <td class="text-center">
+                                <td class="text-center text-nowrap" style="white-space: nowrap;">
                                     <span class="badge bg-success bg-opacity-10 text-success fw-bold px-2 py-1">
                                         {{ $item->total_sold }}
                                     </span>
                                 </td>
-                                <td class="text-end fw-semibold text-primary">
-                                    Rp {{ number_format($item->total_revenue, 0, ',', '.') }}
+                                <td class="text-end fw-semibold text-primary text-nowrap" style="white-space: nowrap; font-size: 0.9rem;">
+                                    Rp&nbsp;{{ number_format($item->total_revenue, 0, ',', '.') }}
                                 </td>
                             </tr>
                             @empty
