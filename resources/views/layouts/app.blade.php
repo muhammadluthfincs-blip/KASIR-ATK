@@ -172,6 +172,8 @@
         .user-avatar {
             width: 40px;
             height: 40px;
+            min-width: 40px;
+            min-height: 40px;
             border-radius: 50%;
             background: #3b82f6;
             color: white;
@@ -179,6 +181,8 @@
             align-items: center;
             justify-content: center;
             font-weight: 600;
+            flex-shrink: 0;
+            aspect-ratio: 1 / 1;
         }
 
         /* Main Content Layout */

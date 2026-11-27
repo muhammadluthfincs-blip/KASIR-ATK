@@ -103,28 +103,47 @@
         <!-- List Notifications -->
         <div class="list-group list-group-flush">
             @foreach($notifications as $notif)
-            <div class="list-group-item p-3 d-flex align-items-start gap-3 border-bottom transition-all hover-bg">
-                <div class="rounded-circle p-2 d-flex align-items-center justify-content-center flex-shrink-0"
-                     style="width: 40px; height: 40px;
-                     @if($notif['type'] === 'danger') background-color: #fee2e2; color: #ef4444;
-                     @elseif($notif['type'] === 'warning') background-color: #fef3c7; color: #d97706;
-                     @else background-color: #eff6ff; color: #3b82f6; @endif">
-                    <i class="fa-solid {{ $notif['icon'] }} fs-6"></i>
-                </div>
-                <div class="flex-grow-1 min-w-0">
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-1 mb-1">
-                        <div class="d-flex align-items-center gap-2 flex-wrap">
-                            <span class="fw-bold text-dark" style="font-size: 0.9rem;">{{ $notif['title'] }}</span>
-                            @if(!empty($notif['variant']))
-                                <span class="badge" style="background-color: {{ $notif['variant']['bg'] }}; color: {{ $notif['variant']['text'] }}; font-size: 0.72rem; padding: 2px 7px; border-radius: 6px; font-weight: 600; border: 1px solid {{ $notif['variant']['dot'] }}33;">
-                                    <span style="color: {{ $notif['variant']['dot'] }}; margin-right: 3px;">●</span> {{ $notif['variant']['label'] }}
-                                </span>
-                            @endif
+            <div class="list-group-item p-3 border-bottom transition-all hover-bg">
+                <!-- Header Notifikasi: Ikon, Judul, Badge Varian (Kiri) & Waktu (Kanan) -->
+                <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+                    <div class="d-flex align-items-center gap-2 flex-grow-1 min-w-0">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                             style="width: 32px; height: 32px; min-width: 32px; min-height: 32px;
+                             @if($notif['type'] === 'danger') background-color: #fee2e2; color: #ef4444;
+                             @elseif($notif['type'] === 'warning') background-color: #fef3c7; color: #d97706;
+                             @else background-color: #eff6ff; color: #3b82f6; @endif">
+                            <i class="fa-solid {{ $notif['icon'] }}" style="font-size: 0.85rem;"></i>
                         </div>
-                        <span class="text-muted small" style="font-size: 0.75rem;">{{ $notif['time'] }}</span>
+                        <div class="min-w-0">
+                            <div class="d-flex align-items-center flex-wrap gap-2">
+                                <span class="fw-bold text-dark" style="font-size: 0.92rem; line-height: 1.35;">
+                                    {{ str_replace(['[', ']'], '', $notif['title']) }}
+                                </span>
+                                @if(!empty($notif['variant']))
+                                    <span class="badge" style="background-color: {{ $notif['variant']['bg'] }}; color: {{ $notif['variant']['text'] }}; font-size: 0.72rem; padding: 2px 7px; border-radius: 6px; font-weight: 600; border: 1px solid {{ $notif['variant']['dot'] }}33;">
+                                        <span style="color: {{ $notif['variant']['dot'] }}; margin-right: 3px;">●</span> {{ $notif['variant']['label'] }}
+                                    </span>
+                                @endif
+                            </div>
+                        </div>
                     </div>
-                    <p class="text-secondary mb-2" style="font-size: 0.85rem; line-height: 1.4;">{{ $notif['message'] }}</p>
-                    <a href="{{ $notif['url'] }}" class="btn btn-sm btn-outline-primary py-1 px-2" style="font-size: 0.78rem;">
+                    <span class="badge bg-light text-muted border font-monospace flex-shrink-0" style="font-size: 0.72rem; padding: 4px 7px;">
+                        <i class="fa-regular fa-clock me-1 text-secondary"></i>{{ $notif['time'] }}
+                    </span>
+                </div>
+
+                <!-- Deskripsi Notifikasi (Lebar Penuh Menjangkau Seluruh Layar HP Tanpa Ruang Kosong Samping) -->
+                <p class="text-secondary mb-3" style="font-size: 0.86rem; line-height: 1.5; word-break: break-word;">
+                    {{ $notif['message'] }}
+                </p>
+
+                <!-- Baris Bawah: Sejajar Rata Kiri-Kanan Proporsional -->
+                <div class="d-flex align-items-center justify-content-between pt-2 border-top border-light">
+                    <span class="text-muted small d-inline-flex align-items-center gap-1" style="font-size: 0.76rem;">
+                        <i class="fa-solid fa-circle-info text-primary"></i>
+                        <span>Notifikasi Sistem</span>
+                    </span>
+                    <a href="{{ $notif['url'] }}" class="btn btn-sm btn-outline-primary px-3 py-1 fw-semibold d-inline-flex align-items-center gap-1 shadow-sm rounded-2" style="font-size: 0.8rem;">
                         <span>{{ $notif['action_label'] }}</span>
                         <i class="fa-solid fa-arrow-right ms-1"></i>
                     </a>

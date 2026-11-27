@@ -62,10 +62,11 @@
                         <td class="text-muted">{{ $users->firstItem() + $index }}</td>
                         <td>
                             <div class="d-flex align-items-center gap-2">
-                                <div class="user-avatar" style="width: 32px; height: 32px; font-size: 0.8rem; background-color: {{ $u->role === 'admin' ? '#ef4444' : '#3b82f6' }};">
+                                <div class="user-avatar rounded-circle flex-shrink-0 d-flex align-items-center justify-content-center text-white fw-bold shadow-sm"
+                                     style="width: 36px; height: 36px; min-width: 36px; min-height: 36px; font-size: 0.875rem; background-color: {{ $u->role === 'admin' ? '#ef4444' : '#3b82f6' }}; aspect-ratio: 1 / 1;">
                                     {{ strtoupper(substr($u->name, 0, 1)) }}
                                 </div>
-                                <div>
+                                <div class="min-w-0">
                                     <span class="fw-semibold text-dark">{{ $u->name }}</span>
                                     @if($u->id === auth()->id())
                                         <span class="badge bg-secondary ms-1" style="font-size: 0.65rem;">Akun Anda</span>
@@ -120,8 +121,10 @@
     </div>
 
     @if($users->hasPages())
-    <div class="card-footer bg-white border-top-0 py-3">
-        {{ $users->links('pagination::bootstrap-5') }}
+    <div class="card-footer bg-white border-top py-3">
+        <div class="d-flex justify-content-center align-items-center flex-wrap mobile-pagination">
+            {{ $users->links('pagination::bootstrap-5') }}
+        </div>
     </div>
     @endif
 </div>

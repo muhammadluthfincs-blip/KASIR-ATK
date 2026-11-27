@@ -31,7 +31,7 @@ class NotificationController extends Controller
 
             foreach ($outOfStock as $p) {
                 $v = $p->variant_badge;
-                $title = $v ? "Stok Varian [{$v['label']}] Habis" : 'Stok Barang Habis';
+                $title = $v ? "Stok Varian {$v['label']} Habis" : 'Stok Barang Habis';
                 $msg = $v
                     ? "Stok produk '{$p->nama_barang}' (Varian: {$v['label']}) telah habis (0 {$p->satuan}). Varian warna lain mungkin masih tersedia, segera restock varian {$v['label']} ke supplier."
                     : "Stok produk '{$p->nama_barang}' ({$p->kode_barang}) telah habis (0 {$p->satuan}). Segera lakukan pemesanan ke supplier.";
@@ -60,7 +60,7 @@ class NotificationController extends Controller
 
             foreach ($lowStock as $p) {
                 $v = $p->variant_badge;
-                $title = $v ? "Peringatan Stok Varian [{$v['label']}] Menipis" : 'Peringatan Stok Menipis';
+                $title = $v ? "Peringatan Stok Varian {$v['label']} Menipis" : 'Peringatan Stok Menipis';
                 $msg = $v
                     ? "Stok produk '{$p->nama_barang}' (Varian: {$v['label']}) tersisa {$p->stok} {$p->satuan} (Batas minimum: {$p->stok_minimum} {$p->satuan}). Segera persiapkan restock varian warna ini."
                     : "Stok produk '{$p->nama_barang}' tersisa {$p->stok} {$p->satuan} (Batas minimum: {$p->stok_minimum}).";
