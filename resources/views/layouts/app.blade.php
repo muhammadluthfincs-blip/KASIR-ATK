@@ -24,6 +24,9 @@
     <!-- Font Awesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
+    <!-- Flatpickr (Indonesian Datepicker) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
 
@@ -196,6 +199,7 @@
             display: flex;
             flex-direction: column;
             box-sizing: border-box;
+            overflow-x: clip;
         }
 
         /* Desktop Collapsed Sidebar State */
@@ -212,14 +216,110 @@
         .top-navbar {
             background-color: #ffffff;
             border-bottom: 1px solid var(--atk-border);
-            padding: 12px clamp(14px, 2vw, 28px);
+            padding: 10px clamp(12px, 1.5vw, 24px);
             position: sticky;
             top: 0;
             z-index: 1020;
             box-shadow: 0 1px 3px rgba(0,0,0,0.03);
             width: 100%;
+            max-width: 100%;
             min-width: 0;
             box-sizing: border-box;
+        }
+
+        /* Custom Flatpickr Indonesian Theme & Mobile Adaptability */
+        .flatpickr-calendar {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+            border-radius: 14px !important;
+            border: 1px solid #e2e8f0 !important;
+            box-shadow: 0 15px 30px -5px rgba(15, 23, 42, 0.15), 0 10px 15px -6px rgba(15, 23, 42, 0.08) !important;
+            overflow: hidden;
+            max-width: min(320px, calc(100vw - 20px)) !important;
+            z-index: 99999 !important;
+        }
+
+        .flatpickr-months {
+            background: #ffffff;
+            border-top-left-radius: 14px;
+            border-top-right-radius: 14px;
+            padding: 8px 6px 4px 6px;
+        }
+
+        .flatpickr-current-month {
+            font-size: 0.95rem !important;
+            font-weight: 700 !important;
+            color: #0f172a !important;
+            padding-top: 2px !important;
+        }
+
+        .flatpickr-current-month .cur-month {
+            font-weight: 700 !important;
+            color: #0f172a !important;
+        }
+
+        .flatpickr-current-month input.cur-year {
+            font-weight: 700 !important;
+            color: #1e293b !important;
+        }
+
+        .flatpickr-weekdays {
+            background: #f8fafc;
+            border-bottom: 1px solid #f1f5f9;
+            padding: 4px 0;
+        }
+
+        span.flatpickr-weekday {
+            color: #64748b !important;
+            font-weight: 600 !important;
+            font-size: 0.78rem !important;
+        }
+
+        .flatpickr-day {
+            border-radius: 8px !important;
+            color: #1e293b;
+            font-weight: 500;
+            font-size: 0.85rem;
+            transition: all 0.15s ease-in-out;
+            height: 36px;
+            line-height: 36px;
+            margin: 1px 0;
+        }
+
+        .flatpickr-day.today {
+            border-color: #2563eb !important;
+            color: #2563eb !important;
+            font-weight: 700;
+        }
+
+        .flatpickr-day.selected, 
+        .flatpickr-day.startRange, 
+        .flatpickr-day.endRange {
+            background: #2563eb !important;
+            border-color: #2563eb !important;
+            color: #ffffff !important;
+            font-weight: 700;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+        }
+
+        .flatpickr-day:hover {
+            background: #f1f5f9 !important;
+            border-color: #f1f5f9 !important;
+        }
+
+        .flatpickr-day.selected:hover {
+            background: #1d4ed8 !important;
+            border-color: #1d4ed8 !important;
+        }
+
+        .flatpickr-footer-actions {
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            padding: 8px 14px;
+        }
+
+        .flatpickr-alt-input {
+            cursor: pointer !important;
+            background-color: #ffffff !important;
         }
 
         .main-container {
@@ -619,29 +719,29 @@
     <!-- Main Content -->
     <div id="content-wrapper">
         <!-- Top Navbar -->
-        <header class="top-navbar d-flex align-items-center justify-content-between flex-nowrap gap-2">
-            <div class="d-flex align-items-center gap-2 gap-sm-3 min-w-0">
-                <button class="btn btn-light border" id="sidebarToggle" type="button" title="Buka/Tutup Menu Sidebar" style="min-width: 38px; min-height: 38px; display: inline-flex; align-items: center; justify-content: center;">
+        <header class="top-navbar d-flex align-items-center justify-content-between flex-nowrap gap-2 min-w-0 w-100">
+            <div class="d-flex align-items-center gap-2 gap-sm-3 min-w-0 flex-shrink-1 overflow-hidden" style="max-width: calc(100% - 140px);">
+                <button class="btn btn-light border flex-shrink-0" id="sidebarToggle" type="button" title="Buka/Tutup Menu Sidebar" style="width: 38px; height: 38px; min-width: 38px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px;">
                     <i class="fa-solid fa-bars"></i>
                 </button>
-                <div class="d-none d-sm-block text-truncate">
-                    <h5 class="mb-0 fw-bold text-dark text-truncate">@yield('page_title', 'ATK POS')</h5>
-                    <small class="text-muted text-truncate d-block">@yield('page_subtitle', 'Sistem Kasir dan Stok Alat Tulis Kantor')</small>
+                <div class="d-none d-sm-block min-w-0 flex-shrink-1 overflow-hidden">
+                    <h5 class="mb-0 fw-bold text-dark text-truncate" style="font-size: clamp(0.92rem, 1.1vw, 1.12rem);">@yield('page_title', 'ATK POS')</h5>
+                    <small class="text-muted text-truncate d-block" style="font-size: clamp(0.72rem, 0.85vw, 0.82rem);">@yield('page_subtitle', 'Sistem Kasir dan Stok Alat Tulis Kantor')</small>
                 </div>
-                <div class="d-block d-sm-none text-truncate fw-bold text-dark" style="font-size: 0.9rem; max-width: 125px;">
+                <div class="d-block d-sm-none min-w-0 flex-shrink-1 text-truncate fw-bold text-dark" style="font-size: 0.88rem; max-width: 125px;">
                     @yield('title', 'ATK POS')
                 </div>
             </div>
 
-            <div class="d-flex align-items-center gap-2 gap-md-3 ms-auto flex-shrink-0">
-                <!-- Live Realtime Clock Pill -->
-                <div class="d-none d-lg-flex align-items-center gap-2 px-3 py-1 bg-light border rounded-pill text-secondary" style="font-size: 0.8rem;" id="liveClockPill">
+            <div class="d-flex align-items-center gap-2 gap-sm-2 gap-md-2 gap-lg-3 ms-auto flex-shrink-0">
+                <!-- Live Realtime Clock Pill (shown on xxl screens >= 1400px so it never crowds laptops / 100% zoom) -->
+                <div class="d-none d-xxl-flex align-items-center gap-2 px-3 py-1 bg-light border rounded-pill text-secondary flex-shrink-0" style="font-size: 0.8rem;" id="liveClockPill">
                     <i class="fa-regular fa-clock text-primary"></i>
                     <span id="liveClockText" class="font-monospace"></span>
                 </div>
 
                 <!-- Notification Bell -->
-                <a href="{{ route('notifications.index') }}" class="btn btn-light border position-relative d-inline-flex align-items-center justify-content-center text-secondary p-0" style="width: 38px; height: 38px; border-radius: 10px;" title="Pusat Notifikasi">
+                <a href="{{ route('notifications.index') }}" class="btn btn-light border position-relative d-inline-flex align-items-center justify-content-center text-secondary p-0 flex-shrink-0" style="width: 38px; height: 38px; min-width: 38px; border-radius: 10px;" title="Pusat Notifikasi">
                     <i class="fa-solid fa-bell fs-6"></i>
                     @php
                         $notifCount = \App\Models\Product::where('stok', '<=', \Illuminate\Support\Facades\DB::raw('stok_minimum'))->count();
@@ -652,19 +752,19 @@
                 </a>
 
                 <!-- Buka Kasir Button -->
-                <a href="{{ route('pos.index') }}" class="btn btn-primary d-inline-flex align-items-center justify-content-center gap-2 shadow-sm text-nowrap px-2 px-sm-3 py-2 fw-medium" style="height: 38px; min-width: 38px; border-radius: 10px;">
+                <a href="{{ route('pos.index') }}" class="btn btn-primary d-inline-flex align-items-center justify-content-center gap-2 shadow-sm text-nowrap px-2 px-sm-3 py-2 fw-medium flex-shrink-0" style="height: 38px; min-width: 38px; border-radius: 10px;" title="Buka Kasir POS">
                     <i class="fa-solid fa-cash-register"></i>
                     <span class="d-none d-sm-inline">Buka Kasir</span>
                 </a>
 
                 <!-- User Dropdown -->
-                <div class="dropdown">
-                    <button class="btn btn-light border d-inline-flex align-items-center justify-content-center p-0" style="height: 38px; border-radius: 10px; padding: 0 8px !important;" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="{{ auth()->user()->name }}">
+                <div class="dropdown flex-shrink-0">
+                    <button class="btn btn-light border d-inline-flex align-items-center justify-content-center p-0 flex-shrink-0" style="height: 38px; border-radius: 10px; padding: 0 8px !important; min-width: 38px;" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="{{ auth()->user()->name }}">
                         <span style="width: 26px; height: 26px; border-radius: 50%; background: #2563eb; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; flex-shrink: 0;">
                             {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                         </span>
-                        <span class="d-none d-md-inline fw-medium text-truncate ms-2" style="max-width: 120px;">{{ auth()->user()->name }}</span>
-                        <i class="fa-solid fa-chevron-down d-none d-md-inline ms-1 text-muted" style="font-size: 0.65rem;"></i>
+                        <span class="d-none d-lg-inline fw-medium text-truncate ms-2" style="max-width: 100px;">{{ auth()->user()->name }}</span>
+                        <i class="fa-solid fa-chevron-down d-none d-lg-inline ms-1 text-muted" style="font-size: 0.65rem;"></i>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end user-dropdown-menu shadow-lg">
                         <!-- Profile Header -->
@@ -778,6 +878,119 @@
 
     <!-- html5-qrcode (Camera Barcode & QR Scanner) -->
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+    <!-- Flatpickr (Indonesian Datepicker) -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10ns/id.js"></script>
+    <script>
+        // Full Indonesian Locale Definition for Flatpickr
+        const IndonesianFlatpickrLocale = {
+            weekdays: {
+                shorthand: ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'],
+                longhand: ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu']
+            },
+            months: {
+                shorthand: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+                longhand: [
+                    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+                ]
+            },
+            firstDayOfWeek: 1,
+            ordinal: () => '',
+            rangeSeparator: ' s/d ',
+            weekAbbreviation: 'Mg',
+            scrollTitle: 'Gulir untuk mengubah',
+            toggleTitle: 'Klik untuk beralih',
+            amPM: ['Pagi', 'Malam'],
+            yearAriaLabel: 'Tahun',
+            monthAriaLabel: 'Bulan',
+            hourAriaLabel: 'Jam',
+            minuteAriaLabel: 'Menit',
+            time_24hr: true
+        };
+
+        if (typeof flatpickr !== 'undefined') {
+            flatpickr.localize(IndonesianFlatpickrLocale);
+        }
+
+        // Initialize all date inputs across the application with Indonesian Flatpickr
+        function initIndonesianDatepickers() {
+            if (typeof flatpickr === 'undefined') return;
+
+            document.querySelectorAll("input[type='date'], input.datepicker-id").forEach(function(el) {
+                if (el._flatpickr) return;
+
+                const customClasses = el.className.replace('is-invalid', '').trim();
+                const placeholderText = el.getAttribute('placeholder') || 'Pilih tanggal...';
+
+                flatpickr(el, {
+                    locale: IndonesianFlatpickrLocale,
+                    dateFormat: "Y-m-d",
+                    altInput: true,
+                    altFormat: "d/m/Y",
+                    altInputClass: customClasses + ' flatpickr-alt-input bg-white',
+                    allowInput: true,
+                    disableMobile: true, // Guarantees 100% Indonesian picker on mobile and desktop
+                    onReady: function(selectedDates, dateStr, instance) {
+                        if (instance.altInput && placeholderText) {
+                            instance.altInput.setAttribute('placeholder', placeholderText);
+                        }
+
+                        // Bottom Action Bar: "Hapus" (Clear) and "Hari Ini" (Today)
+                        const footer = document.createElement('div');
+                        footer.className = 'flatpickr-footer-actions d-flex align-items-center justify-content-between p-2 border-top bg-light';
+                        footer.style.cssText = 'border-bottom-left-radius: 12px; border-bottom-right-radius: 12px;';
+
+                        const clearBtn = document.createElement('button');
+                        clearBtn.type = 'button';
+                        clearBtn.className = 'btn btn-sm btn-link text-danger text-decoration-none fw-semibold p-0';
+                        clearBtn.style.fontSize = '0.82rem';
+                        clearBtn.innerHTML = '<i class="fa-solid fa-trash-can me-1" style="font-size: 0.75rem;"></i>Hapus';
+                        clearBtn.addEventListener('click', function(e) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            instance.clear();
+                            instance.close();
+                            instance.element.dispatchEvent(new Event('change', { bubbles: true }));
+                            if (instance.element.getAttribute('onchange')) {
+                                eval(instance.element.getAttribute('onchange'));
+                            }
+                        });
+
+                        const todayBtn = document.createElement('button');
+                        todayBtn.type = 'button';
+                        todayBtn.className = 'btn btn-sm btn-link text-primary text-decoration-none fw-semibold p-0';
+                        todayBtn.style.fontSize = '0.82rem';
+                        todayBtn.innerHTML = '<i class="fa-regular fa-calendar-check me-1" style="font-size: 0.75rem;"></i>Hari Ini';
+                        todayBtn.addEventListener('click', function(e) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            instance.setDate(new Date());
+                            instance.close();
+                            instance.element.dispatchEvent(new Event('change', { bubbles: true }));
+                            if (instance.element.getAttribute('onchange')) {
+                                eval(instance.element.getAttribute('onchange'));
+                            }
+                        });
+
+                        footer.appendChild(clearBtn);
+                        footer.appendChild(todayBtn);
+                        instance.calendarContainer.appendChild(footer);
+                    },
+                    onChange: function(selectedDates, dateStr, instance) {
+                        instance.element.dispatchEvent(new Event('change', { bubbles: true }));
+                        if (instance.element.getAttribute('onchange')) {
+                            eval(instance.element.getAttribute('onchange'));
+                        }
+                    }
+                });
+            });
+        }
+
+        window.initIndonesianDatepickers = initIndonesianDatepickers;
+        document.addEventListener('DOMContentLoaded', initIndonesianDatepickers);
+    </script>
 
     <!-- Sidebar Responsive Toggle Script -->
     <script>
