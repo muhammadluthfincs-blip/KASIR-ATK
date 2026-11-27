@@ -24,6 +24,8 @@ class Product extends Model
         'is_active',
     ];
 
+    protected $appends = ['variant_badge'];
+
     protected function casts(): array
     {
         return [

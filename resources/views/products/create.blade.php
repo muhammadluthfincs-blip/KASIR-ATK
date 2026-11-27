@@ -26,9 +26,13 @@
                             <label class="form-label fw-semibold small">Barcode EAN / UPC (Opsional)</label>
                             <div class="input-group">
                                 <span class="input-group-text bg-light text-muted"><i class="fa-solid fa-barcode"></i></span>
-                                <input type="text" name="barcode" class="form-control font-monospace @error('barcode') is-invalid @enderror" placeholder="Contoh: 8992345000012" value="{{ old('barcode') }}">
+                                <input type="text" name="barcode" id="productBarcodeInput" class="form-control font-monospace @error('barcode') is-invalid @enderror" placeholder="Contoh: 8992345000012" value="{{ old('barcode') }}" autocomplete="off">
+                                <button class="btn btn-primary d-flex align-items-center gap-1 shadow-sm px-3" type="button" id="btnScanProductBarcode" title="Scan Barcode via Kamera HP/Webcam">
+                                    <i class="fa-solid fa-camera"></i>
+                                    <span class="d-none d-sm-inline fw-semibold">Scan Barcode</span>
+                                </button>
                             </div>
-                            <small class="text-muted">Dapat dipindai menggunakan scanner barcode.</small>
+                            <small class="text-muted">Dapat diketik manual, menggunakan scanner barcode USB/Bluetooth, atau dipindai langsung via kamera.</small>
                             @error('barcode') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
 
@@ -138,6 +142,33 @@
         </div>
     </div>
 </div>
+
+<!-- Modal Pemindai Kamera Barcode Produk Baru -->
+<div class="modal fade" id="productBarcodeScannerModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
+            <div class="modal-header bg-dark text-white py-3">
+                <h6 class="modal-title fw-bold d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-barcode text-primary"></i>
+                    <span>Scan Barcode Produk Baru</span>
+                </h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-3 text-center bg-black">
+                <div id="productBarcodeCameraViewport" style="width: 100%; min-height: 250px; border-radius: 12px; overflow: hidden; background: #111;"></div>
+                <div class="text-white-50 small mt-2">
+                    <i class="fa-solid fa-circle-info me-1 text-info"></i>
+                    Arahkan kamera ponsel/webcam ke barcode fisik kemasan barang ATK.
+                </div>
+            </div>
+            <div class="modal-footer bg-light py-2">
+                <button type="button" class="btn btn-sm btn-secondary w-100" data-bs-dismiss="modal">
+                    <i class="fa-solid fa-xmark me-1"></i> Tutup Pemindai
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
 
 @section('scripts')
@@ -147,6 +178,8 @@
         const jualInput = document.getElementById('inputHargaJual');
         const profitPreview = document.getElementById('profitPreview');
         const marginPreview = document.getElementById('marginPreview');
+        const barcodeInput = document.getElementById('productBarcodeInput');
+        const btnScan = document.getElementById('btnScanProductBarcode');
 
         function updateMargin() {
             const beli = parseFloat(beliInput.value) || 0;
@@ -162,6 +195,122 @@
         beliInput.addEventListener('input', updateMargin);
         jualInput.addEventListener('input', updateMargin);
         updateMargin();
+
+        // Audio Beep Synthesizer
+        function playBeep() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(1760, ctx.currentTime);
+                gain.gain.setValueAtTime(0.25, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.12);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.12);
+            } catch (e) {}
+        }
+
+        // Camera Scanner Logic for Products Create
+        let productQrScanner = null;
+        let productModalInstance = null;
+
+        function initScannerModal() {
+            if (!productModalInstance) {
+                const modalEl = document.getElementById('productBarcodeScannerModal');
+                productModalInstance = new bootstrap.Modal(modalEl);
+                modalEl.addEventListener('hidden.bs.modal', function () {
+                    stopCamera();
+                });
+            }
+        }
+
+        function stopCamera() {
+            if (productQrScanner) {
+                try {
+                    productQrScanner.stop().catch(() => {}).finally(() => {
+                        productQrScanner.clear();
+                        productQrScanner = null;
+                    });
+                } catch (e) {
+                    productQrScanner = null;
+                }
+            }
+        }
+
+        function handleBarcodeResult(scannedText) {
+            const cleanCode = scannedText.trim();
+            if (!cleanCode) return;
+
+            playBeep();
+            stopCamera();
+            if (productModalInstance) productModalInstance.hide();
+
+            barcodeInput.value = cleanCode;
+            barcodeInput.classList.add('is-valid');
+            setTimeout(() => barcodeInput.classList.remove('is-valid'), 2000);
+
+            // Focus next field (Nama Barang)
+            const nameInput = document.querySelector('input[name="nama_barang"]');
+            if (nameInput) nameInput.focus();
+        }
+
+        if (btnScan) {
+            btnScan.addEventListener('click', function () {
+                initScannerModal();
+                productModalInstance.show();
+
+                if (typeof Html5Qrcode === 'undefined') {
+                    alert("Library pemindai kamera belum selesai dimuat. Harap periksa koneksi internet Anda.");
+                    return;
+                }
+
+                if (!productQrScanner) {
+                    productQrScanner = new Html5Qrcode("productBarcodeCameraViewport");
+                }
+
+                const config = {
+                    fps: 15,
+                    qrbox: { width: 250, height: 140 },
+                    aspectRatio: 1.333334
+                };
+
+                productQrScanner.start(
+                    { facingMode: "environment" },
+                    config,
+                    (decodedText) => handleBarcodeResult(decodedText),
+                    () => {}
+                ).catch(err => {
+                    console.error("Camera error:", err);
+                    productQrScanner.start(
+                        {},
+                        config,
+                        (decodedText) => handleBarcodeResult(decodedText),
+                        () => {}
+                    ).catch(e => {
+                        alert("Tidak dapat mengakses kamera. Pastikan izin kamera aktif pada browser.");
+                    });
+                });
+            });
+        }
+
+        // Physical Barcode Scanner Gun support: on Enter in barcode input, beep & jump to nama_barang
+        if (barcodeInput) {
+            barcodeInput.addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (this.value.trim()) {
+                        playBeep();
+                        const nameInput = document.querySelector('input[name="nama_barang"]');
+                        if (nameInput) nameInput.focus();
+                    }
+                }
+            });
+        }
     });
 </script>
 @endsection

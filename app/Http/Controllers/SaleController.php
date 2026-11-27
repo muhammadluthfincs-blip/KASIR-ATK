@@ -26,9 +26,22 @@ class SaleController extends Controller
             ->orderBy('nama_barang', 'asc')
             ->get();
 
+        $colorOptions = [
+            'hitam' => 'Hitam / Black',
+            'biru'  => 'Biru / Blue',
+            'merah' => 'Merah / Red',
+            'kuning' => 'Kuning / Yellow',
+            'hijau' => 'Hijau / Green',
+            'bening' => 'Bening / Transparan',
+            'coklat' => 'Coklat / Brown',
+            'putih' => 'Putih / White',
+            'ungu'  => 'Ungu / Purple',
+            'oranye' => 'Oranye / Orange',
+        ];
+
         $nextTrxNumber = $this->generateTrxNumber();
 
-        return view('sales.pos', compact('categories', 'products', 'nextTrxNumber'));
+        return view('sales.pos', compact('categories', 'products', 'nextTrxNumber', 'colorOptions'));
     }
 
     /**

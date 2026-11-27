@@ -177,42 +177,60 @@
             </div>
         </div>
 
-        <!-- Category Pills with Distinctive Retail Icons -->
-        <div class="d-flex align-items-center gap-2 overflow-auto pb-2 mb-3" id="categoryPills">
-            <button type="button" class="category-pill active" data-category="">
-                <i class="fa-solid fa-layer-group text-primary"></i>
-                <span>Semua Kategori</span>
-            </button>
-            @foreach($categories as $cat)
-                @php
-                    $catLower = strtolower($cat->name);
-                    $icon = 'fa-tag';
-                    $color = '#64748b';
-                    if (str_contains($catLower, 'tulis') || str_contains($catLower, 'pena') || str_contains($catLower, 'pensil')) {
-                        $icon = 'fa-pen-ruler';
-                        $color = '#6366f1';
-                    } elseif (str_contains($catLower, 'kertas') || str_contains($catLower, 'buku') || str_contains($catLower, 'hvs')) {
-                        $icon = 'fa-file-lines';
-                        $color = '#0284c7';
-                    } elseif (str_contains($catLower, 'gambar') || str_contains($catLower, 'lukis') || str_contains($catLower, 'warna')) {
-                        $icon = 'fa-palette';
-                        $color = '#f59e0b';
-                    } elseif (str_contains($catLower, 'kantor') || str_contains($catLower, 'stapler') || str_contains($catLower, 'ordner')) {
-                        $icon = 'fa-briefcase';
-                        $color = '#10b981';
-                    } elseif (str_contains($catLower, 'printer') || str_contains($catLower, 'tinta') || str_contains($catLower, 'toner')) {
-                        $icon = 'fa-print';
-                        $color = '#8b5cf6';
-                    } elseif (str_contains($catLower, 'arsip') || str_contains($catLower, 'map') || str_contains($catLower, 'folder')) {
-                        $icon = 'fa-folder-open';
-                        $color = '#ec4899';
-                    }
-                @endphp
-                <button type="button" class="category-pill" data-category="{{ $cat->id }}">
-                    <i class="fa-solid {{ $icon }}" style="color: {{ $color }};"></i>
-                    <span>{{ $cat->name }}</span>
+        <!-- Category Pills & Color Variant Filter -->
+        <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mb-3">
+            <!-- Category Pills with Distinctive Retail Icons -->
+            <div class="d-flex align-items-center gap-2 overflow-auto pb-1 flex-grow-1" id="categoryPills">
+                <button type="button" class="category-pill active text-nowrap" data-category="">
+                    <i class="fa-solid fa-layer-group text-primary"></i>
+                    <span>Semua Kategori</span>
                 </button>
-            @endforeach
+                @foreach($categories as $cat)
+                    @php
+                        $catLower = strtolower($cat->name);
+                        $icon = 'fa-tag';
+                        $color = '#64748b';
+                        if (str_contains($catLower, 'tulis') || str_contains($catLower, 'pena') || str_contains($catLower, 'pensil')) {
+                            $icon = 'fa-pen-ruler';
+                            $color = '#6366f1';
+                        } elseif (str_contains($catLower, 'kertas') || str_contains($catLower, 'buku') || str_contains($catLower, 'hvs')) {
+                            $icon = 'fa-file-lines';
+                            $color = '#0284c7';
+                        } elseif (str_contains($catLower, 'gambar') || str_contains($catLower, 'lukis') || str_contains($catLower, 'warna')) {
+                            $icon = 'fa-palette';
+                            $color = '#f59e0b';
+                        } elseif (str_contains($catLower, 'kantor') || str_contains($catLower, 'stapler') || str_contains($catLower, 'ordner')) {
+                            $icon = 'fa-briefcase';
+                            $color = '#10b981';
+                        } elseif (str_contains($catLower, 'printer') || str_contains($catLower, 'tinta') || str_contains($catLower, 'toner')) {
+                            $icon = 'fa-print';
+                            $color = '#8b5cf6';
+                        } elseif (str_contains($catLower, 'arsip') || str_contains($catLower, 'map') || str_contains($catLower, 'folder')) {
+                            $icon = 'fa-folder-open';
+                            $color = '#ec4899';
+                        }
+                    @endphp
+                    <button type="button" class="category-pill text-nowrap" data-category="{{ $cat->id }}">
+                        <i class="fa-solid {{ $icon }}" style="color: {{ $color }};"></i>
+                        <span>{{ $cat->name }}</span>
+                    </button>
+                @endforeach
+            </div>
+
+            <!-- Varian Warna Dropdown Filter (Sama persis seperti di Katalog Data Barang) -->
+            <div class="flex-shrink-0" style="min-width: 175px;">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-white border-end-0 text-muted">
+                        <i class="fa-solid fa-palette text-primary"></i>
+                    </span>
+                    <select id="posColorFilter" class="form-select form-select-sm border-start-0 shadow-sm" title="Filter Varian Warna Barang">
+                        <option value="">Semua Varian Warna</option>
+                        @foreach($colorOptions as $cKey => $cLabel)
+                            <option value="{{ $cKey }}">{{ $cLabel }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
         </div>
 
         <!-- Product Grid Wrapped Container -->
@@ -225,6 +243,7 @@
                      data-kode="{{ strtolower($prod->kode_barang) }}"
                      data-barcode="{{ strtolower($prod->barcode) }}"
                      data-category="{{ $prod->category_id }}"
+                     data-color="{{ $prod->variant_badge['color_key'] ?? '' }}"
                      data-harga="{{ $prod->harga_jual }}"
                      data-stok="{{ $prod->stok }}"
                      data-satuan="{{ $prod->satuan }}">
@@ -245,11 +264,16 @@
                                 {{ $prod->nama_barang }}
                             </h6>
 
-                            <!-- Category -->
-                            <div class="mb-2">
+                            <!-- Category & Color Variant Badge -->
+                            <div class="d-flex align-items-center flex-wrap gap-1 mb-2">
                                 <span class="badge bg-light text-muted border fw-normal" style="font-size: 0.72rem;">
                                     {{ $prod->category->name ?? '-' }}
                                 </span>
+                                @if($prod->variant_badge)
+                                    <span class="badge" style="background-color: {{ $prod->variant_badge['bg'] }}; color: {{ $prod->variant_badge['text'] }}; font-size: 0.72rem; padding: 2px 7px; border-radius: 6px; font-weight: 600;">
+                                        <span style="color: {{ $prod->variant_badge['dot'] }}; margin-right: 3px;">●</span> {{ $prod->variant_badge['label'] }}
+                                    </span>
+                                @endif
                             </div>
                         </div>
 
@@ -538,23 +562,34 @@
     const searchInput = document.getElementById('posSearchInput');
     const productGrid = document.getElementById('productGrid');
     const categoryPills = document.querySelectorAll('.category-pill');
+    const colorFilter = document.getElementById('posColorFilter');
 
     let selectedCategory = '';
+    let selectedColor = '';
+
+    if (colorFilter) {
+        colorFilter.addEventListener('change', function () {
+            selectedColor = this.value.toLowerCase().trim();
+            filterProducts();
+        });
+    }
 
     function filterProducts() {
         const query = searchInput.value.toLowerCase().trim();
         const items = document.querySelectorAll('.product-item');
 
         items.forEach(item => {
-            const nama = item.getAttribute('data-nama');
-            const kode = item.getAttribute('data-kode');
-            const barcode = item.getAttribute('data-barcode');
-            const cat = item.getAttribute('data-category');
+            const nama = item.getAttribute('data-nama') || '';
+            const kode = item.getAttribute('data-kode') || '';
+            const barcode = item.getAttribute('data-barcode') || '';
+            const cat = item.getAttribute('data-category') || '';
+            const color = item.getAttribute('data-color') || '';
 
             const matchQuery = !query || nama.includes(query) || kode.includes(query) || barcode.includes(query);
             const matchCat = !selectedCategory || cat === selectedCategory;
+            const matchColor = !selectedColor || color === selectedColor;
 
-            if (matchQuery && matchCat) {
+            if (matchQuery && matchCat && matchColor) {
                 item.style.display = 'block';
             } else {
                 item.style.display = 'none';
@@ -578,6 +613,7 @@
 
             if (match) {
                 addToCart(match.id);
+                playCashierBeep();
                 searchInput.value = '';
                 filterProducts();
             }
@@ -586,6 +622,12 @@
 
     document.getElementById('clearSearchBtn').addEventListener('click', function () {
         searchInput.value = '';
+        if (colorFilter) colorFilter.value = '';
+        selectedColor = '';
+        selectedCategory = '';
+        categoryPills.forEach(p => p.classList.remove('active'));
+        const firstPill = document.querySelector('.category-pill[data-category=""]');
+        if (firstPill) firstPill.classList.add('active');
         filterProducts();
         searchInput.focus();
     });
@@ -625,7 +667,8 @@
                 harga_jual: parseFloat(product.harga_jual),
                 stok: parseInt(product.stok),
                 satuan: product.satuan,
-                jumlah: 1
+                jumlah: 1,
+                variant_badge: product.variant_badge || null
             });
         }
 
@@ -695,7 +738,14 @@
                         <div class="fw-semibold text-dark text-truncate" style="max-width: 170px;" title="${item.nama_barang}">
                             ${item.nama_barang}
                         </div>
-                        <small class="text-muted">Rp ${Number(item.harga_jual).toLocaleString('id-ID')} / ${item.satuan}</small>
+                        <div class="d-flex align-items-center flex-wrap gap-1 mt-0.5">
+                            <small class="text-muted">Rp ${Number(item.harga_jual).toLocaleString('id-ID')} / ${item.satuan}</small>
+                            ${item.variant_badge ? `
+                                <span class="badge" style="background-color: ${item.variant_badge.bg}; color: ${item.variant_badge.text}; font-size: 0.65rem; padding: 1px 5px; border-radius: 4px; font-weight: 600;">
+                                    <span style="color: ${item.variant_badge.dot}; margin-right: 2px;">●</span> ${item.variant_badge.label}
+                                </span>
+                            ` : ''}
+                        </div>
                     </td>
                     <td>
                         <div class="d-flex align-items-center justify-content-center gap-1">
@@ -905,10 +955,15 @@
 
                 let itemsHtml = '';
                 sale.details.forEach(d => {
+                    const vBadge = (d.product && d.product.variant_badge) ? d.product.variant_badge : null;
                     itemsHtml += `
                         <div class="d-flex justify-content-between mb-1">
-                            <div>${d.product ? d.product.nama_barang : 'Barang'} x${d.jumlah}</div>
-                            <div>Rp ${Number(d.subtotal).toLocaleString('id-ID')}</div>
+                            <div>
+                                <span>${d.product ? d.product.nama_barang : 'Barang'}</span>
+                                ${vBadge ? `<span class="badge ms-1" style="background-color: ${vBadge.bg}; color: ${vBadge.text}; font-size: 0.65rem; padding: 1px 5px;"><span style="color: ${vBadge.dot};">●</span> ${vBadge.label}</span>` : ''}
+                                <small class="text-muted d-block" style="font-size: 0.75rem;">x${d.jumlah} @ Rp ${Number(d.harga_satuan).toLocaleString('id-ID')}</small>
+                            </div>
+                            <div class="fw-semibold">Rp ${Number(d.subtotal).toLocaleString('id-ID')}</div>
                         </div>
                     `;
                 });
