@@ -255,8 +255,8 @@
             barcodeInput.classList.add('is-valid');
             setTimeout(() => barcodeInput.classList.remove('is-valid'), 2000);
 
-            // Jalankan lookup barcode otomatis
-            triggerBarcodeLookup(cleanCode);
+            // Jalankan lookup barcode otomatis (force = true)
+            triggerBarcodeLookup(cleanCode, true);
         }
 
         // Helper escape HTML
@@ -273,7 +273,7 @@
         let lookupAbortController = null;
         let lastLookedBarcode = '';
 
-        function triggerBarcodeLookup(barcodeVal) {
+        function triggerBarcodeLookup(barcodeVal, force = false) {
             const barcode = (barcodeVal || '').trim();
             const alertBox = document.getElementById('barcodeDetectionAlert');
 
@@ -282,7 +282,7 @@
                 return;
             }
 
-            if (barcode === lastLookedBarcode) return;
+            if (!force && barcode === lastLookedBarcode) return;
             lastLookedBarcode = barcode;
 
             if (alertBox) {
@@ -290,7 +290,7 @@
                 alertBox.className = 'alert alert-info py-2 px-3 small mt-2 d-flex align-items-center gap-2 mb-0 shadow-sm';
                 alertBox.innerHTML = `
                     <span class="spinner-border spinner-border-sm text-primary" role="status"></span>
-                    <span>Mencari data barcode <strong>${escapeHtml(barcode)}</strong> di katalog master ATK...</span>
+                    <span>Mencari data barcode <strong>${escapeHtml(barcode)}</strong> di katalog master...</span>
                 `;
             }
 
@@ -309,18 +309,21 @@
                 },
                 signal: lookupAbortController.signal
             })
-            .then(res => res.json())
+            .then(res => {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.json();
+            })
             .then(data => {
                 if (!alertBox) return;
+
+                const nameInput = document.querySelector('input[name="nama_barang"]');
+                const codeInput = document.querySelector('input[name="kode_barang"]');
+                const catSelect = document.querySelector('select[name="category_id"]');
 
                 if (data.success && data.found && data.data) {
                     playBeep();
 
                     // OTOMATIS: Hanya Nama Barang & Kode Barang yang diisi
-                    const nameInput = document.querySelector('input[name="nama_barang"]');
-                    const codeInput = document.querySelector('input[name="kode_barang"]');
-                    const catSelect = document.querySelector('select[name="category_id"]');
-
                     if (nameInput && data.data.nama_barang) {
                         nameInput.value = data.data.nama_barang;
                         nameInput.classList.add('is-valid');
@@ -365,28 +368,37 @@
                         satuanSelect.focus();
                     }
                 } else {
-                    // Barcode baru
-                    const codeInput = document.querySelector('input[name="kode_barang"]');
-                    if (codeInput && data.data && data.data.kode_barang && !codeInput.value) {
-                        codeInput.value = data.data.kode_barang;
+                    // Barcode fisik baru terbaca
+                    if (codeInput && data.data && data.data.kode_barang) {
+                        if (!codeInput.value) codeInput.value = data.data.kode_barang;
                     }
 
-                    alertBox.className = 'alert alert-light border py-2 px-3 small mt-2 d-flex align-items-start gap-2 mb-0 shadow-sm';
+                    alertBox.className = 'alert alert-warning py-2 px-3 small mt-2 d-flex align-items-start gap-2 mb-0 shadow-sm';
                     alertBox.innerHTML = `
-                        <i class="fa-solid fa-barcode text-primary fs-6 mt-1"></i>
+                        <i class="fa-solid fa-barcode text-warning fs-5 mt-1"></i>
                         <div>
-                            <strong>Barcode Baru (${escapeHtml(barcode)}):</strong> Belum terdaftar di katalog master.<br>
-                            <span class="text-muted">Silakan ketik nama barang, kategori, satuan, harga, dan stok awal secara mandiri.</span>
+                            <strong>Barcode Fisik Terbaca: <span class="badge bg-dark font-monospace">${escapeHtml(barcode)}</span></strong><br>
+                            <span class="text-dark">Produk ini belum ada di data master. Silakan <strong>ketik Nama Barang</strong> sekali ini saja, lalu isi stok & harga.</span><br>
+                            <small class="text-muted"><i class="fa-solid fa-circle-info me-1"></i>Setelah disimpan, sistem toko akan otomatis mengingat barcode ini di kasir selamanya!</small>
                         </div>
                     `;
 
-                    const nameInput = document.querySelector('input[name="nama_barang"]');
-                    if (nameInput) nameInput.focus();
+                    if (nameInput) {
+                        nameInput.focus();
+                        nameInput.select();
+                    }
                 }
             })
             .catch(err => {
                 if (err.name === 'AbortError') return;
                 console.warn('Barcode lookup error:', err);
+                if (alertBox) {
+                    alertBox.className = 'alert alert-secondary py-2 px-3 small mt-2 d-flex align-items-center gap-2 mb-0 shadow-sm';
+                    alertBox.innerHTML = `
+                        <i class="fa-solid fa-barcode text-primary fs-6"></i>
+                        <span>Barcode <strong>${escapeHtml(barcode)}</strong> berhasil discan. Silakan lengkapi nama barang & data lainnya.</span>
+                    `;
+                }
             });
         }
 
@@ -439,7 +451,7 @@
                     const val = this.value.trim();
                     if (val) {
                         clearTimeout(debounceTimer);
-                        triggerBarcodeLookup(val);
+                        triggerBarcodeLookup(val, true);
                     }
                 }
             });
@@ -449,7 +461,7 @@
                 clearTimeout(debounceTimer);
                 if (val.length >= 8) {
                     debounceTimer = setTimeout(() => {
-                        triggerBarcodeLookup(val);
+                        triggerBarcodeLookup(val, false);
                     }, 500);
                 } else if (val.length === 0) {
                     lastLookedBarcode = '';
@@ -462,7 +474,7 @@
                 const val = this.value.trim();
                 if (val) {
                     clearTimeout(debounceTimer);
-                    triggerBarcodeLookup(val);
+                    triggerBarcodeLookup(val, true);
                 }
             });
         }

@@ -31,6 +31,9 @@ Route::get('/', function () {
     return redirect()->route('login');
 });
 
+// Public Barcode Lookup Endpoint (Accessible by POS scanner & product creation)
+Route::get('/products/lookup-barcode', [ProductController::class, 'lookupBarcode'])->name('products.lookup-barcode');
+
 // Authentication
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -58,7 +61,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllRead'])->name('notifications.mark-all-read');
 
     // Katalog Produk & Cek Stok (Accessible by both Admin and Kasir)
-    Route::get('/products/lookup-barcode', [ProductController::class, 'lookupBarcode'])->name('products.lookup-barcode');
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
     Route::get('/products/{product}', [ProductController::class, 'show'])->name('products.show');
     Route::get('/stocks', [StockController::class, 'index'])->name('stocks.index');

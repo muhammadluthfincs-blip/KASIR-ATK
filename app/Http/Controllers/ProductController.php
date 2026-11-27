@@ -9,6 +9,7 @@ use App\Services\AtkCatalogMaster;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\Rule;
 
 class ProductController extends Controller
@@ -249,6 +250,55 @@ class ProductController extends Controller
                     'deskripsi' => $master['deskripsi_saran'] ?? null,
                 ]
             ]);
+        }
+
+        // 3. Check online open barcode database (fallback for real barcodes)
+        try {
+            $onlineRes = Http::timeout(2)->get("https://world.openproducts.org/api/v0/product/{$barcode}.json");
+            if ($onlineRes->successful()) {
+                $pData = $onlineRes->json();
+                $onlineName = $pData['product']['product_name'] ?? $pData['product']['product_name_id'] ?? null;
+                if (!empty($onlineName)) {
+                    return response()->json([
+                        'success' => true,
+                        'found' => true,
+                        'source' => 'online',
+                        'is_existing' => false,
+                        'message' => "Produk terdeteksi: {$onlineName}",
+                        'data' => [
+                            'nama_barang' => $onlineName,
+                            'kode_barang' => $this->generateProductCode(),
+                            'category_id' => null,
+                            'satuan' => null,
+                            'deskripsi' => null,
+                        ]
+                    ]);
+                }
+            }
+
+            $foodRes = Http::timeout(2)->get("https://world.openfoodfacts.org/api/v0/product/{$barcode}.json");
+            if ($foodRes->successful()) {
+                $fData = $foodRes->json();
+                $foodName = $fData['product']['product_name'] ?? $fData['product']['product_name_id'] ?? null;
+                if (!empty($foodName)) {
+                    return response()->json([
+                        'success' => true,
+                        'found' => true,
+                        'source' => 'online',
+                        'is_existing' => false,
+                        'message' => "Produk terdeteksi: {$foodName}",
+                        'data' => [
+                            'nama_barang' => $foodName,
+                            'kode_barang' => $this->generateProductCode(),
+                            'category_id' => null,
+                            'satuan' => null,
+                            'deskripsi' => null,
+                        ]
+                    ]);
+                }
+            }
+        } catch (\Throwable $e) {
+            // Silently fall through
         }
 
         return response()->json([

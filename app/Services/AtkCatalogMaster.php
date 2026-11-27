@@ -8,7 +8,25 @@ class AtkCatalogMaster
      * Master Referensi Katalog ATK Populer di Indonesia
      */
     protected static array $catalog = [
-        // --- Sinar Dunia (SiDU) & Buku ---
+        // --- Sinar Dunia (SiDU) & Buku (Kode Resmi Pabrik EAN-13 & Seeder) ---
+        '8991389220030' => [
+            'nama_barang' => 'Buku Tulis Sidu 38 Lembar',
+            'kategori_keyword' => 'kertas',
+            'satuan_saran' => 'Pak',
+            'deskripsi_saran' => '1 Pak isi 10 buku tulis ukuran kwarto 38 lembar garis.',
+        ],
+        '8991389220023' => [
+            'nama_barang' => 'Buku Tulis Sidu 38 Lembar Petak / Kotak',
+            'kategori_keyword' => 'kertas',
+            'satuan_saran' => 'Pak',
+            'deskripsi_saran' => '1 Pak isi 10 buku tulis petak matematika 38 lembar.',
+        ],
+        '8991389220054' => [
+            'nama_barang' => 'Buku Tulis Sidu 58 Lembar',
+            'kategori_keyword' => 'kertas',
+            'satuan_saran' => 'Pak',
+            'deskripsi_saran' => '1 Pak isi 10 buku tulis ukuran kwarto 58 lembar.',
+        ],
         '8992345000012' => [
             'nama_barang' => 'Buku Tulis Sidu 38 Lembar',
             'kategori_keyword' => 'kertas',
@@ -40,7 +58,25 @@ class AtkCatalogMaster
             'deskripsi_saran' => 'Buku kas bergaris hardcover isi 100 lembar.',
         ],
 
-        // --- Standard & Ballpoint ---
+        // --- Standard & Ballpoint (Resmi Pabrik PT Standardpen & Seeder) ---
+        '8992742010019' => [
+            'nama_barang' => 'Pulpen Standard AE7 0.5 Black',
+            'kategori_keyword' => 'tulis',
+            'satuan_saran' => 'Lusin',
+            'deskripsi_saran' => 'Pulpen ballpoint tinta hitam 0.5mm tip lancar dan pekat original Standard AE7.',
+        ],
+        '8992742010026' => [
+            'nama_barang' => 'Pulpen Standard AE7 0.5 Blue',
+            'kategori_keyword' => 'tulis',
+            'satuan_saran' => 'Lusin',
+            'deskripsi_saran' => 'Pulpen ballpoint tinta biru 0.5mm tip lancar.',
+        ],
+        '8992742010033' => [
+            'nama_barang' => 'Pulpen Standard AE7 0.5 Red',
+            'kategori_keyword' => 'tulis',
+            'satuan_saran' => 'Lusin',
+            'deskripsi_saran' => 'Pulpen ballpoint tinta merah 0.5mm untuk koreksi.',
+        ],
         '8992345000302' => [
             'nama_barang' => 'Pulpen Standard AE7 0.5 Black',
             'kategori_keyword' => 'tulis',
@@ -66,7 +102,13 @@ class AtkCatalogMaster
             'deskripsi_saran' => 'Pulpen gel hitam lancar anti bocor tip jarum 0.5mm.',
         ],
 
-        // --- Faber-Castell ---
+        // --- Faber-Castell (Resmi PT Faber-Castell & Seeder) ---
+        '8991761210208' => [
+            'nama_barang' => 'Pensil 2B Faber-Castell Motif Fun School',
+            'kategori_keyword' => 'gambar',
+            'satuan_saran' => 'Pcs',
+            'deskripsi_saran' => 'Pensil grafit 2B Faber-Castell nyaman untuk ujian dan menulis.',
+        ],
         '8992345000036' => [
             'nama_barang' => 'Pensil 2B Faber-Castell',
             'kategori_keyword' => 'gambar',
