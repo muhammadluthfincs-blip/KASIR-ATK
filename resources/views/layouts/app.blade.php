@@ -763,8 +763,7 @@
                         <span style="width: 26px; height: 26px; border-radius: 50%; background: #2563eb; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; flex-shrink: 0;">
                             {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                         </span>
-                        <span class="d-none d-lg-inline fw-medium text-truncate ms-2" style="max-width: 100px;">{{ auth()->user()->name }}</span>
-                        <i class="fa-solid fa-chevron-down d-none d-lg-inline ms-1 text-muted" style="font-size: 0.65rem;"></i>
+                        <i class="fa-solid fa-chevron-down ms-1 text-muted" style="font-size: 0.65rem;"></i>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end user-dropdown-menu shadow-lg">
                         <!-- Profile Header -->
