@@ -34,6 +34,7 @@
                                 </button>
                             </div>
                             <small class="text-muted">Dapat diketik manual, menggunakan scanner barcode USB/Bluetooth, atau dipindai langsung via kamera.</small>
+                            <div id="barcodeDetectionAlert" class="mt-2 d-none"></div>
                             @error('barcode') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
 
@@ -252,8 +253,106 @@
             barcodeInput.classList.add('is-valid');
             setTimeout(() => barcodeInput.classList.remove('is-valid'), 2000);
 
-            const nameInput = document.querySelector('input[name="nama_barang"]');
-            if (nameInput) nameInput.focus();
+            // Jalankan lookup barcode otomatis
+            triggerBarcodeLookup(cleanCode);
+        }
+
+        // Helper escape HTML
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text.toString()
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        let lookupAbortController = null;
+        let lastLookedBarcode = '{{ $product->barcode }}';
+
+        function triggerBarcodeLookup(barcodeVal) {
+            const barcode = (barcodeVal || '').trim();
+            const alertBox = document.getElementById('barcodeDetectionAlert');
+
+            if (!barcode || barcode.length < 3) {
+                if (alertBox) alertBox.classList.add('d-none');
+                return;
+            }
+
+            if (barcode === lastLookedBarcode) return;
+            lastLookedBarcode = barcode;
+
+            if (alertBox) {
+                alertBox.classList.remove('d-none');
+                alertBox.className = 'alert alert-info py-2 px-3 small mt-2 d-flex align-items-center gap-2 mb-0 shadow-sm';
+                alertBox.innerHTML = `
+                    <span class="spinner-border spinner-border-sm text-primary" role="status"></span>
+                    <span>Mencari data barcode <strong>${escapeHtml(barcode)}</strong> di katalog master ATK...</span>
+                `;
+            }
+
+            if (lookupAbortController) {
+                lookupAbortController.abort();
+            }
+            lookupAbortController = new AbortController();
+
+            const lookupUrl = '{{ route("products.lookup-barcode", [], false) }}?barcode=' + encodeURIComponent(barcode);
+
+            fetch(lookupUrl, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                signal: lookupAbortController.signal
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (!alertBox) return;
+
+                if (data.success && data.found && data.data) {
+                    playBeep();
+
+                    // OTOMATIS: Hanya Nama Barang & Kode Barang yang diisi
+                    const nameInput = document.querySelector('input[name="nama_barang"]');
+                    const catSelect = document.querySelector('select[name="category_id"]');
+
+                    if (nameInput && data.data.nama_barang) {
+                        nameInput.value = data.data.nama_barang;
+                        nameInput.classList.add('is-valid');
+                        setTimeout(() => nameInput.classList.remove('is-valid'), 2500);
+                    }
+
+                    if (catSelect && data.data.category_id && !catSelect.value) {
+                        catSelect.value = data.data.category_id;
+                    }
+
+                    // Sesuai permintaan pengguna: Stok, satuan, harga, dan deskripsi diisi mandiri
+                    alertBox.className = 'alert alert-success py-2 px-3 small mt-2 d-flex align-items-start gap-2 mb-0 shadow-sm';
+                    alertBox.innerHTML = `
+                        <i class="fa-solid fa-circle-check text-success fs-6 mt-1"></i>
+                        <div>
+                            <strong>✓ Produk Terdeteksi:</strong> ${escapeHtml(data.data.nama_barang)}.<br>
+                            <span class="text-success-emphasis fw-semibold">Nama barang telah otomatis disesuaikan.</span><br>
+                            <span class="text-muted"><i class="fa-solid fa-pen-to-square me-1"></i>Satuan, harga, stok, dan deskripsi tetap diatur secara mandiri.</span>
+                        </div>
+                    `;
+                } else {
+                    alertBox.className = 'alert alert-light border py-2 px-3 small mt-2 d-flex align-items-start gap-2 mb-0 shadow-sm';
+                    alertBox.innerHTML = `
+                        <i class="fa-solid fa-barcode text-primary fs-6 mt-1"></i>
+                        <div>
+                            <strong>Barcode Baru (${escapeHtml(barcode)}):</strong> Belum terdaftar di katalog master.<br>
+                            <span class="text-muted">Silakan lanjutkan mengisi nama barang dan data lainnya secara mandiri.</span>
+                        </div>
+                    `;
+                }
+            })
+            .catch(err => {
+                if (err.name === 'AbortError') return;
+                console.warn('Barcode lookup error:', err);
+            });
         }
 
         if (btnScan) {
@@ -295,16 +394,40 @@
             });
         }
 
-        // Physical Barcode Scanner Gun support: on Enter in barcode input, beep & jump to nama_barang
+        // Physical Barcode Scanner Gun & Typing support
         if (barcodeInput) {
+            let debounceTimer = null;
+
             barcodeInput.addEventListener('keypress', function (e) {
                 if (e.key === 'Enter') {
                     e.preventDefault();
-                    if (this.value.trim()) {
-                        playBeep();
-                        const nameInput = document.querySelector('input[name="nama_barang"]');
-                        if (nameInput) nameInput.focus();
+                    const val = this.value.trim();
+                    if (val) {
+                        clearTimeout(debounceTimer);
+                        triggerBarcodeLookup(val);
                     }
+                }
+            });
+
+            barcodeInput.addEventListener('input', function () {
+                const val = this.value.trim();
+                clearTimeout(debounceTimer);
+                if (val.length >= 8) {
+                    debounceTimer = setTimeout(() => {
+                        triggerBarcodeLookup(val);
+                    }, 500);
+                } else if (val.length === 0) {
+                    lastLookedBarcode = '';
+                    const alertBox = document.getElementById('barcodeDetectionAlert');
+                    if (alertBox) alertBox.classList.add('d-none');
+                }
+            });
+
+            barcodeInput.addEventListener('change', function () {
+                const val = this.value.trim();
+                if (val) {
+                    clearTimeout(debounceTimer);
+                    triggerBarcodeLookup(val);
                 }
             });
         }

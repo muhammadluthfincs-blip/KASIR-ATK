@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\StockMovement;
+use App\Services\AtkCatalogMaster;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -189,6 +190,75 @@ class ProductController extends Controller
             ->get();
 
         return response()->json($products);
+    }
+
+    /**
+     * Auto lookup product info by barcode for automatic filling in create/edit form.
+     */
+    public function lookupBarcode(Request $request)
+    {
+        $barcode = trim((string) $request->query('barcode', ''));
+
+        if (empty($barcode)) {
+            return response()->json([
+                'success' => false,
+                'found' => false,
+                'message' => 'Barcode belum diisi.',
+            ]);
+        }
+
+        // 1. Check existing products in this store
+        $existing = Product::with('category')->where('barcode', $barcode)->first();
+        if ($existing) {
+            return response()->json([
+                'success' => true,
+                'found' => true,
+                'source' => 'existing',
+                'is_existing' => true,
+                'message' => "Barcode ini sudah terdaftar di toko: {$existing->nama_barang}",
+                'data' => [
+                    'nama_barang' => $existing->nama_barang,
+                    'kode_barang' => $existing->kode_barang,
+                    'category_id' => $existing->category_id,
+                    'satuan' => $existing->satuan,
+                    'deskripsi' => $existing->deskripsi,
+                ]
+            ]);
+        }
+
+        // 2. Check master ATK reference database
+        $master = AtkCatalogMaster::findByBarcode($barcode);
+        if ($master) {
+            $catId = null;
+            if (!empty($master['kategori_keyword'])) {
+                $matchedCat = Category::where('name', 'like', "%{$master['kategori_keyword']}%")->first();
+                $catId = $matchedCat?->id;
+            }
+
+            return response()->json([
+                'success' => true,
+                'found' => true,
+                'source' => 'master',
+                'is_existing' => false,
+                'message' => "Produk ATK terdeteksi otomatis: {$master['nama_barang']}",
+                'data' => [
+                    'nama_barang' => $master['nama_barang'],
+                    'kode_barang' => $this->generateProductCode(),
+                    'category_id' => $catId,
+                    'satuan' => $master['satuan_saran'] ?? null,
+                    'deskripsi' => $master['deskripsi_saran'] ?? null,
+                ]
+            ]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'found' => false,
+            'message' => 'Barcode baru terdeteksi. Silakan ketik nama barang dan lengkapi data secara mandiri.',
+            'data' => [
+                'kode_barang' => $this->generateProductCode(),
+            ]
+        ]);
     }
 
     private function generateProductCode(): string
