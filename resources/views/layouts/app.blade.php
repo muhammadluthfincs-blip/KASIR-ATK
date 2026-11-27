@@ -306,6 +306,61 @@
             color: #1e40af;
         }
 
+        /* Modern User Dropdown Menu */
+        .user-dropdown-menu {
+            min-width: 225px;
+            max-width: min(280px, calc(100vw - 24px));
+            border-radius: 12px !important;
+            border: 1px solid rgba(226, 232, 240, 0.9) !important;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.04) !important;
+            padding: 6px 0 !important;
+            animation: dropdownFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes dropdownFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user-dropdown-menu .dropdown-item {
+            font-size: 0.86rem;
+            font-weight: 500;
+            color: #334155;
+            padding: 8px 12px;
+            transition: all 0.15s ease-in-out;
+            border-radius: 8px;
+            margin: 2px 6px;
+            width: calc(100% - 12px);
+        }
+
+        .user-dropdown-menu .dropdown-item:hover,
+        .user-dropdown-menu .dropdown-item:focus {
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+
+        .user-dropdown-menu .dropdown-item.text-danger {
+            color: #ef4444 !important;
+        }
+
+        .user-dropdown-menu .dropdown-item.text-danger:hover,
+        .user-dropdown-menu .dropdown-item.text-danger:focus {
+            background-color: #fef2f2 !important;
+            color: #dc2626 !important;
+        }
+
+        .user-dropdown-menu .dropdown-divider {
+            margin: 5px 0 !important;
+            border-top: 1px solid #f1f5f9 !important;
+            opacity: 1;
+        }
+
         /* Table Design */
         .table > :not(caption) > * > * {
             padding: 12px 16px;
@@ -572,47 +627,67 @@
 
                 <!-- User Dropdown -->
                 <div class="dropdown">
-                    <button class="btn btn-light border d-inline-flex align-items-center justify-content-center p-0" style="height: 38px; border-radius: 10px; padding: 0 6px !important;" type="button" data-bs-toggle="dropdown" title="{{ auth()->user()->name }}">
-                        <span style="width: 26px; height: 26px; border-radius: 50%; background: #2563eb; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700;">
+                    <button class="btn btn-light border d-inline-flex align-items-center justify-content-center p-0" style="height: 38px; border-radius: 10px; padding: 0 8px !important;" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="{{ auth()->user()->name }}">
+                        <span style="width: 26px; height: 26px; border-radius: 50%; background: #2563eb; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; flex-shrink: 0;">
                             {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                         </span>
                         <span class="d-none d-md-inline fw-medium text-truncate ms-2" style="max-width: 120px;">{{ auth()->user()->name }}</span>
                         <i class="fa-solid fa-chevron-down d-none d-md-inline ms-1 text-muted" style="font-size: 0.65rem;"></i>
                     </button>
-                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
-                        <li class="px-3 py-2 border-bottom">
-                            <div class="fw-semibold">{{ auth()->user()->name }}</div>
-                            <small class="text-muted">{{ auth()->user()->email }}</small>
-                            <div><span class="badge {{ auth()->user()->role === 'admin' ? 'bg-danger' : 'bg-primary' }} mt-1" style="font-size: 0.65rem;">{{ strtoupper(auth()->user()->role) }}</span></div>
+                    <ul class="dropdown-menu dropdown-menu-end user-dropdown-menu shadow-lg">
+                        <!-- Profile Header -->
+                        <li class="px-3 pt-2 pb-2">
+                            <div class="fw-bold text-dark text-truncate" style="font-size: 0.92rem; line-height: 1.25;">
+                                {{ auth()->user()->name }}
+                            </div>
+                            <div class="text-muted text-truncate mt-1" style="font-size: 0.78rem; line-height: 1.2;">
+                                {{ auth()->user()->email }}
+                            </div>
+                            <div class="mt-2">
+                                <span class="badge {{ auth()->user()->role === 'admin' ? 'bg-danger' : 'bg-primary' }} text-uppercase fw-semibold"
+                                      style="font-size: 0.65rem; padding: 3px 8px; border-radius: 5px; letter-spacing: 0.5px;">
+                                    {{ strtoupper(auth()->user()->role) }}
+                                </span>
+                            </div>
                         </li>
+                        <li><hr class="dropdown-divider"></li>
+
+                        <!-- Main Menu Items -->
                         @if(auth()->user()->role === 'admin')
                         <li>
-                            <a class="dropdown-item py-2" href="{{ route('dashboard') }}">
-                                <i class="fa-solid fa-chart-pie me-2 text-primary"></i> Dashboard
+                            <a class="dropdown-item d-flex align-items-center gap-3" href="{{ route('dashboard') }}">
+                                <i class="fa-solid fa-chart-pie text-primary text-center flex-shrink-0" style="width: 18px; font-size: 0.95rem;"></i>
+                                <span>Dashboard</span>
                             </a>
                         </li>
                         <li>
-                            <a class="dropdown-item py-2" href="{{ route('users.index') }}">
-                                <i class="fa-solid fa-users me-2 text-secondary"></i> Kelola Pengguna
+                            <a class="dropdown-item d-flex align-items-center gap-3" href="{{ route('users.index') }}">
+                                <i class="fa-solid fa-users text-secondary text-center flex-shrink-0" style="width: 18px; font-size: 0.95rem;"></i>
+                                <span>Kelola Pengguna</span>
                             </a>
                         </li>
                         @endif
                         <li>
-                            <a class="dropdown-item py-2" href="{{ route('cashier.closing') }}">
-                                <i class="fa-solid fa-file-invoice-dollar me-2 text-success"></i> Laporan Harian (Closing)
+                            <a class="dropdown-item d-flex align-items-center gap-3" href="{{ route('cashier.closing') }}">
+                                <i class="fa-solid fa-file-invoice-dollar text-success text-center flex-shrink-0" style="width: 18px; font-size: 0.95rem;"></i>
+                                <span>Laporan Harian (Closing)</span>
                             </a>
                         </li>
                         <li>
-                            <a class="dropdown-item py-2" href="{{ route('notifications.index') }}">
-                                <i class="fa-solid fa-bell me-2 text-warning"></i> Pusat Notifikasi
+                            <a class="dropdown-item d-flex align-items-center gap-3" href="{{ route('notifications.index') }}">
+                                <i class="fa-solid fa-bell text-warning text-center flex-shrink-0" style="width: 18px; font-size: 0.95rem;"></i>
+                                <span>Pusat Notifikasi</span>
                             </a>
                         </li>
                         <li><hr class="dropdown-divider"></li>
+
+                        <!-- Logout Item -->
                         <li>
-                            <form action="{{ route('logout') }}" method="POST">
+                            <form action="{{ route('logout') }}" method="POST" class="m-0 p-0">
                                 @csrf
-                                <button type="submit" class="dropdown-item text-danger py-2" onclick="return confirm('Yakin ingin logout?')">
-                                    <i class="fa-solid fa-arrow-right-from-bracket me-2"></i> Keluar (Logout)
+                                <button type="submit" class="dropdown-item text-danger d-flex align-items-center gap-3" onclick="return confirm('Yakin ingin logout?')">
+                                    <i class="fa-solid fa-arrow-right-from-bracket text-center flex-shrink-0" style="width: 18px; font-size: 0.95rem;"></i>
+                                    <span>Keluar (Logout)</span>
                                 </button>
                             </form>
                         </li>
