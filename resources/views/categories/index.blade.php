@@ -6,9 +6,9 @@
 
 @section('content')
 <div class="card">
-    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
-        <form action="{{ route('categories.index') }}" method="GET" class="d-flex align-items-center gap-2">
-            <div class="input-group input-group-sm">
+    <div class="card-header d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center justify-content-between gap-2">
+        <form action="{{ route('categories.index') }}" method="GET" class="d-flex align-items-center gap-2 flex-grow-1" style="max-width: 400px;">
+            <div class="input-group input-group-sm flex-grow-1">
                 <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
                 <input type="text" name="search" class="form-control border-start-0" placeholder="Cari nama atau kode..." value="{{ $search }}">
             </div>
@@ -17,14 +17,15 @@
             @endif
         </form>
 
-        <button type="button" class="btn btn-sm btn-primary d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+        <button type="button" class="btn btn-sm btn-primary d-flex align-items-center justify-content-center gap-2 flex-shrink-0" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
             <i class="fa-solid fa-plus"></i>
             <span>Tambah Kategori</span>
         </button>
     </div>
 
     <div class="card-body p-0">
-        <div class="table-responsive">
+        <!-- Desktop Table View (Layar Tablet & Desktop >= 768px) -->
+        <div class="table-responsive d-none d-md-block">
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                     <tr>
@@ -82,11 +83,82 @@
                 </tbody>
             </table>
         </div>
+
+        <!-- Mobile Card List View (Layar Ponsel < 768px: Responsif, Rapi, Bebas Potongan) -->
+        <div class="d-block d-md-none p-2 bg-light">
+            <div class="d-flex flex-column gap-2">
+                @forelse($categories as $index => $cat)
+                <div class="card border-0 shadow-sm rounded-3 p-3 bg-white" style="border: 1px solid #e2e8f0 !important;">
+                    <!-- Baris Atas: Nomor, Nama Kategori, Kode & Badge Jumlah Produk -->
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <div class="d-flex align-items-start gap-2 min-w-0">
+                            <span class="badge bg-secondary-subtle text-secondary font-monospace rounded-pill flex-shrink-0" style="font-size: 0.75rem; padding: 4px 8px;">
+                                #{{ $categories->firstItem() + $index }}
+                            </span>
+                            <div class="min-w-0">
+                                <h6 class="fw-bold text-dark mb-0 text-break" style="font-size: 0.96rem; line-height: 1.35;">
+                                    {{ $cat->name }}
+                                </h6>
+                                <span class="badge bg-light text-muted border font-monospace mt-1" style="font-size: 0.72rem;">
+                                    {{ $cat->code }}
+                                </span>
+                            </div>
+                        </div>
+                        <span class="badge bg-primary bg-opacity-10 text-primary px-2 py-1 flex-shrink-0 fw-semibold" style="font-size: 0.75rem;">
+                            <i class="fa-solid fa-boxes-stacked me-1"></i>{{ $cat->products_count }} item
+                        </span>
+                    </div>
+
+                    <!-- Deskripsi Kategori (Melebar Penuh Tanpa Memanjang Kolom Sempit) -->
+                    <div class="p-2 bg-light rounded-2 border my-2">
+                        <span class="text-muted small d-block mb-1" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Deskripsi:</span>
+                        <p class="text-secondary small mb-0" style="font-size: 0.84rem; line-height: 1.45; word-break: break-word;">
+                            {{ $cat->description ?: 'Tidak ada deskripsi untuk kategori ini.' }}
+                        </p>
+                    </div>
+
+                    <!-- Tombol Aksi: Gap Jelas (gap-2), Area Sentuh Nyaman (min-height: 38px, min-width: 80px), Tidak Menempel -->
+                    <div class="d-flex align-items-center justify-content-end gap-2 mt-2 pt-2 border-top">
+                        <button type="button" class="btn btn-sm btn-outline-secondary d-flex align-items-center justify-content-center gap-1 py-1 px-3 rounded-2 shadow-sm"
+                                style="font-size: 0.82rem; min-height: 38px; min-width: 80px;"
+                                title="Edit Kategori"
+                                data-bs-toggle="modal"
+                                data-bs-target="#editCategoryModal"
+                                data-id="{{ $cat->id }}"
+                                data-name="{{ $cat->name }}"
+                                data-code="{{ $cat->code }}"
+                                data-description="{{ $cat->description }}">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                            <span>Edit</span>
+                        </button>
+                        <form action="{{ route('categories.destroy', $cat->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus kategori ini?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-sm btn-outline-danger d-flex align-items-center justify-content-center gap-1 py-1 px-3 rounded-2 shadow-sm"
+                                    style="font-size: 0.82rem; min-height: 38px; min-width: 80px;"
+                                    title="Hapus Kategori"
+                                    {{ $cat->products_count > 0 ? 'disabled' : '' }}>
+                                <i class="fa-solid fa-trash-can"></i>
+                                <span>Hapus</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                @empty
+                <div class="text-center py-5 text-muted bg-white rounded-3 p-3">
+                    <i class="fa-solid fa-folder-open fs-2 d-block mb-2 opacity-50"></i>
+                    Tidak ada data kategori ditemukan.
+                </div>
+                @endforelse
+            </div>
+        </div>
     </div>
 
     @if($categories->hasPages())
-    <div class="card-footer bg-white border-top-0 py-3">
-        {{ $categories->links('pagination::bootstrap-5') }}
+    <div class="card-footer bg-white border-top py-3">
+        <div class="d-flex justify-content-center align-items-center flex-wrap mobile-pagination">
+            {{ $categories->links('pagination::bootstrap-5') }}
+        </div>
     </div>
     @endif
 </div>
