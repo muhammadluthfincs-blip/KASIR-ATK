@@ -52,8 +52,8 @@
                             </span>
                         </td>
                         <td class="text-center">
-                            <div class="btn-group btn-group-sm">
-                                <button type="button" class="btn btn-outline-secondary" title="Edit"
+                            <div class="d-inline-flex align-items-center gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-2 shadow-sm" title="Edit"
                                     data-bs-toggle="modal"
                                     data-bs-target="#editCategoryModal"
                                     data-id="{{ $cat->id }}"
@@ -65,7 +65,7 @@
                                 <form action="{{ route('categories.destroy', $cat->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus kategori ini?')">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-outline-danger" title="Hapus" {{ $cat->products_count > 0 ? 'disabled' : '' }}>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-2 shadow-sm" title="Hapus" {{ $cat->products_count > 0 ? 'disabled' : '' }}>
                                         <i class="fa-solid fa-trash-can"></i>
                                     </button>
                                 </form>

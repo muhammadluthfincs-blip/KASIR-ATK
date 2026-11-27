@@ -90,8 +90,8 @@
                             @endif
                         </td>
                         <td class="text-center">
-                            <div class="d-inline-flex align-items-center gap-1">
-                                <button type="button" class="btn btn-outline-secondary btn-sm" title="Edit"
+                            <div class="d-inline-flex align-items-center gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-2 shadow-sm" title="Edit"
                                     data-bs-toggle="modal"
                                     data-bs-target="#editUserModal"
                                     data-id="{{ $u->id }}"
@@ -107,7 +107,7 @@
                                 <form action="{{ route('users.destroy', $u->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus pengguna ini?')">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-outline-danger btn-sm" title="Hapus">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-2 shadow-sm" title="Hapus">
                                         <i class="fa-solid fa-trash-can"></i>
                                     </button>
                                 </form>
