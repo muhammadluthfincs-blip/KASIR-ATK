@@ -134,8 +134,8 @@
                     @forelse($movements as $index => $mov)
                     <tr>
                         <td class="text-muted">{{ $movements->firstItem() + $index }}</td>
-                        <td>{{ $mov->tanggal->format('d/m/Y H:i:s') }}</td>
-                        <td>
+                        <td class="text-nowrap">{{ $mov->tanggal->format('d/m/Y H:i:s') }}</td>
+                        <td class="text-nowrap">
                             @if($mov->tipe === 'pembelian' || $mov->tipe === 'masuk')
                                 <span class="badge bg-success bg-opacity-10 text-success">
                                     <i class="fa-solid fa-arrow-down me-1"></i> Pembelian
@@ -154,7 +154,7 @@
                                 </span>
                             @endif
                         </td>
-                        <td class="font-monospace small fw-bold">
+                        <td class="font-monospace small fw-bold text-nowrap">
                             @if(str_starts_with($mov->referensi, 'TRX-'))
                                 <a href="{{ route('sales.index', ['search' => $mov->referensi]) }}" class="text-decoration-none">
                                     {{ $mov->referensi }}
@@ -180,11 +180,11 @@
                         <td class="text-center font-monospace fw-bold text-dark fs-6">
                             {{ $mov->sisa_stok }}
                         </td>
-                        <td>
+                        <td class="text-nowrap">
                             <div class="fw-semibold small text-dark">{{ $mov->alasan }}</div>
                             <small class="text-muted">{{ $mov->keterangan ?: '-' }}</small>
                         </td>
-                        <td class="small text-muted">{{ $mov->user->name ?? 'Sistem' }}</td>
+                        <td class="small text-muted text-nowrap">{{ $mov->user->name ?? 'Sistem' }}</td>
                     </tr>
                     @empty
                     <tr>

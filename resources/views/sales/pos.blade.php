@@ -434,21 +434,6 @@
                             <i class="fa-solid fa-money-bill-wave me-1"></i> Tunai
                         </label>
 
-                        <input type="radio" class="btn-check" name="payment_method" id="payQris" value="QRIS" onchange="onPaymentMethodChange()">
-                        <label class="btn btn-outline-primary btn-sm py-2 px-2 flex-fill" for="payQris">
-                            <i class="fa-solid fa-qrcode me-1"></i> QRIS
-                        </label>
-
-                        <input type="radio" class="btn-check" name="payment_method" id="payTransfer" value="Transfer Bank" onchange="onPaymentMethodChange()">
-                        <label class="btn btn-outline-primary btn-sm py-2 px-2 flex-fill" for="payTransfer">
-                            <i class="fa-solid fa-building-columns me-1"></i> Transfer
-                        </label>
-
-                        <input type="radio" class="btn-check" name="payment_method" id="payDebit" value="Debit" onchange="onPaymentMethodChange()">
-                        <label class="btn btn-outline-primary btn-sm py-2 px-2 flex-fill" for="payDebit">
-                            <i class="fa-solid fa-credit-card me-1"></i> Debit
-                        </label>
-
                         <input type="radio" class="btn-check" name="payment_method" id="payTempo" value="Tempo" onchange="onPaymentMethodChange()">
                         <label class="btn btn-outline-warning text-dark btn-sm py-2 px-2 flex-fill" for="payTempo">
                             <i class="fa-solid fa-clock me-1"></i> Tempo

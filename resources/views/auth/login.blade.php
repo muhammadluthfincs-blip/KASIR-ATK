@@ -162,7 +162,10 @@
                         <span class="input-group-text bg-light border-end-0 text-muted">
                             <i class="fa-solid fa-lock"></i>
                         </span>
-                        <input type="password" name="password" id="passwordInput" class="form-control border-start-0 ps-0 @error('password') is-invalid @enderror" placeholder="••••••••" required>
+                        <input type="password" name="password" id="passwordInput" class="form-control border-start-0 border-end-0 ps-0 @error('password') is-invalid @enderror" placeholder="••••••••" required>
+                        <button type="button" class="btn btn-light border border-start-0 text-muted px-3" id="togglePasswordBtn" onclick="togglePassword()" title="Lihat / Sembunyikan Kata Sandi">
+                            <i class="fa-solid fa-eye" id="togglePasswordIcon"></i>
+                        </button>
                     </div>
                     @error('password')
                         <small class="text-danger">{{ $message }}</small>
@@ -216,6 +219,20 @@
         function fillLogin(email, password) {
             document.getElementById('emailInput').value = email;
             document.getElementById('passwordInput').value = password;
+        }
+
+        function togglePassword() {
+            const input = document.getElementById('passwordInput');
+            const icon = document.getElementById('togglePasswordIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
         }
     </script>
 </body>

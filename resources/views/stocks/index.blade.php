@@ -133,7 +133,7 @@
                         <th class="text-secondary small fw-bold text-center" style="min-width: 110px;">Stok Minimum</th>
                         <th class="text-secondary small fw-bold text-center" style="min-width: 110px;">Stok Tersedia</th>
                         <th class="text-secondary small fw-bold text-center" style="min-width: 140px;">Indikator Status</th>
-                        <th class="text-secondary small fw-bold text-center" style="width: 120px;">Aksi</th>
+                        <th class="text-secondary small fw-bold text-center text-nowrap" style="min-width: 135px;">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -192,8 +192,8 @@
                                 </span>
                             @endif
                         </td>
-                        <td class="text-center">
-                            <a href="{{ route('stocks.card', $prod->id) }}" class="btn btn-sm btn-outline-primary px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm" style="font-size: 0.8rem;" title="Buka Kartu Stok">
+                        <td class="text-center text-nowrap">
+                            <a href="{{ route('stocks.card', $prod->id) }}" class="btn btn-sm btn-outline-primary px-3 py-1 d-inline-flex align-items-center gap-1 shadow-sm text-nowrap" style="font-size: 0.8rem;" title="Buka Kartu Stok">
                                 <i class="fa-solid fa-clipboard-list"></i>
                                 <span>Kartu Stok</span>
                             </a>

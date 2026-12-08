@@ -77,16 +77,16 @@
                     @forelse($purchases as $index => $po)
                     <tr>
                         <td class="text-muted">{{ $purchases->firstItem() + $index }}</td>
-                        <td>
+                        <td class="text-nowrap">
                             <a href="{{ route('purchases.show', $po->id) }}" class="font-monospace fw-bold text-primary text-decoration-none">
                                 {{ $po->nomor_pembelian }}
                             </a>
                         </td>
-                        <td>{{ $po->tanggal_pembelian->format('d/m/Y') }}</td>
-                        <td class="fw-semibold text-dark">{{ $po->supplier->name ?? '-' }}</td>
-                        <td class="small text-muted">{{ $po->user->name ?? '-' }}</td>
-                        <td><span class="badge bg-light text-dark border">{{ $po->metode_pembayaran }}</span></td>
-                        <td class="text-center">
+                        <td class="text-nowrap">{{ $po->tanggal_pembelian->format('d/m/Y') }}</td>
+                        <td class="fw-semibold text-dark text-nowrap">{{ $po->supplier->name ?? '-' }}</td>
+                        <td class="small text-muted text-nowrap">{{ $po->user->name ?? '-' }}</td>
+                        <td class="text-nowrap"><span class="badge bg-light text-dark border">{{ $po->metode_pembayaran }}</span></td>
+                        <td class="text-center text-nowrap">
                             <span class="badge {{ $po->status_pembayaran === 'Lunas' ? 'bg-success bg-opacity-10 text-success' : 'bg-warning bg-opacity-10 text-warning-emphasis' }} px-2 py-1">
                                 {{ $po->status_pembayaran }}
                             </span>
@@ -94,7 +94,7 @@
                                 <div class="small text-danger" style="font-size: 0.72rem;">Tempo: {{ $po->jatuh_tempo->format('d/m/Y') }}</div>
                             @endif
                         </td>
-                        <td class="text-end fw-bold text-dark">
+                        <td class="text-end fw-bold text-dark text-nowrap">
                             Rp {{ number_format($po->total_pembelian, 0, ',', '.') }}
                         </td>
                         <td class="text-center">
