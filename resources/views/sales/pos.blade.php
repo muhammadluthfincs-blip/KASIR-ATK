@@ -67,6 +67,23 @@
         overflow-x: hidden;
         padding-right: 4px;
     }
+    @media (max-width: 991.98px) {
+        .product-grid-container {
+            max-height: 52vh;
+        }
+    }
+    @media (max-width: 575.98px) {
+        .pos-product-card {
+            padding: 10px 12px;
+        }
+        .pos-product-title {
+            font-size: 0.88rem;
+            min-height: auto;
+        }
+        .pos-product-price {
+            font-size: 0.92rem;
+        }
+    }
     .product-grid-container::-webkit-scrollbar {
         width: 6px;
     }
@@ -154,7 +171,7 @@
 @endsection
 
 @section('content')
-<div class="row g-3">
+<div class="row g-3 pb-5 pb-lg-0">
     <!-- Left Column: Product Search & Catalog -->
     <div class="col-xxl-8 col-xl-7 col-lg-7 col-12">
         <!-- Search & Barcode Input with Camera Scanner Button -->
@@ -237,6 +254,9 @@
         <div class="product-grid-container pe-1">
             <div class="row g-2" id="productGrid">
                 @foreach($products as $prod)
+                @php
+                    $isUnavailable = !$prod->is_service && $prod->stok <= 0;
+                @endphp
                 <div class="col-xxl-4 col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 product-item"
                      data-id="{{ $prod->id }}"
                      data-nama="{{ strtolower($prod->nama_barang) }}"
@@ -246,25 +266,32 @@
                      data-color="{{ $prod->variant_badge['color_key'] ?? '' }}"
                      data-harga="{{ $prod->harga_jual }}"
                      data-stok="{{ $prod->stok }}"
+                     data-service="{{ $prod->is_service ? '1' : '0' }}"
                      data-satuan="{{ $prod->satuan }}">
-                    <div class="pos-product-card {{ $prod->stok <= 0 ? 'disabled' : '' }}" onclick="addToCart({{ $prod->id }})">
+                    <div class="pos-product-card {{ $isUnavailable ? 'disabled' : '' }}" onclick="addToCart({{ $prod->id }})">
                         <div>
                             <!-- Header: Code & Stock -->
-                            <div class="d-flex justify-content-between align-items-center gap-1 mb-2">
+                            <div class="d-flex justify-content-between align-items-center gap-1 mb-2 flex-wrap">
                                 <span class="badge bg-light text-secondary border font-monospace" style="font-size: 0.7rem;">
                                     {{ $prod->kode_barang }}
                                 </span>
-                                <span class="badge {{ $prod->stok <= 0 ? 'bg-danger' : ($prod->stok <= $prod->stok_minimum ? 'bg-warning text-dark' : 'bg-success bg-opacity-10 text-success border border-success border-opacity-25') }}" style="font-size: 0.7rem;">
-                                    Stok: {{ $prod->stok }}
-                                </span>
+                                @if($prod->is_service)
+                                    <span class="badge bg-info bg-opacity-10 text-info border border-info-subtle" style="font-size: 0.7rem;">
+                                        Jasa / Layanan
+                                    </span>
+                                @else
+                                    <span class="badge {{ $prod->stok <= 0 ? 'bg-danger' : ($prod->stok <= $prod->stok_minimum ? 'bg-warning text-dark' : 'bg-success bg-opacity-10 text-success border border-success border-opacity-25') }}" style="font-size: 0.7rem;">
+                                        Stok: {{ $prod->stok }}
+                                    </span>
+                                @endif
                             </div>
 
-                            <!-- Title (2-line clamp) -->
+                            <!-- Title -->
                             <h6 class="pos-product-title" title="{{ $prod->nama_barang }}">
                                 {{ $prod->nama_barang }}
                             </h6>
 
-                            <!-- Category & Color Variant Badge -->
+                            <!-- Category & Color Variant & Grosir Badge -->
                             <div class="d-flex align-items-center flex-wrap gap-1 mb-2">
                                 <span class="badge bg-light text-muted border fw-normal" style="font-size: 0.72rem;">
                                     {{ $prod->category->name ?? '-' }}
@@ -274,18 +301,23 @@
                                         <span style="color: {{ $prod->variant_badge['dot'] }}; margin-right: 3px;">●</span> {{ $prod->variant_badge['label'] }}
                                     </span>
                                 @endif
+                                @if($prod->min_grosir && $prod->harga_grosir)
+                                    <span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle" style="font-size: 0.68rem;">
+                                        Grosir ≥{{ $prod->min_grosir }}
+                                    </span>
+                                @endif
                             </div>
                         </div>
 
                         <!-- Footer: Price & Add Button -->
-                        <div class="d-flex justify-content-between align-items-center pt-2 mt-2 border-top">
+                        <div class="d-flex justify-content-between align-items-center pt-2 mt-2 border-top gap-2">
                             <div>
                                 <span class="text-muted d-block lh-1" style="font-size: 0.68rem; text-transform: uppercase;">Harga</span>
                                 <span class="pos-product-price">
                                     Rp {{ number_format($prod->harga_jual, 0, ',', '.') }}
                                 </span>
                             </div>
-                            <button type="button" class="btn btn-sm btn-outline-primary pos-add-btn d-flex align-items-center gap-1 shadow-sm" {{ $prod->stok <= 0 ? 'disabled' : '' }}>
+                            <button type="button" class="btn btn-sm btn-outline-primary pos-add-btn d-flex align-items-center gap-1 shadow-sm" {{ $isUnavailable ? 'disabled' : '' }}>
                                 <i class="fa-solid fa-plus"></i>
                                 <span>Tambah</span>
                             </button>
@@ -301,17 +333,40 @@
     <div class="col-xxl-4 col-xl-5 col-lg-5 col-12">
         <div class="card shadow-sm h-100 d-flex flex-column" id="cartCard">
             <!-- Cart Header -->
-            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
-                <div class="d-flex align-items-center gap-2">
-                    <i class="fa-solid fa-cart-shopping text-primary fs-5"></i>
-                    <div>
-                        <h6 class="fw-bold mb-0">Keranjang Kasir</h6>
-                        <small class="text-muted font-monospace" id="trxNumberDisplay">{{ $nextTrxNumber }}</small>
+            <div class="card-header bg-white py-3 border-bottom">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-cart-shopping text-primary fs-5"></i>
+                        <div>
+                            <h6 class="fw-bold mb-0">Keranjang Kasir</h6>
+                            <small class="text-muted font-monospace" id="trxNumberDisplay">{{ $nextTrxNumber }}</small>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-1 flex-wrap">
+                        <button type="button" class="btn btn-sm btn-outline-warning text-dark fw-semibold position-relative" data-bs-toggle="modal" data-bs-target="#heldOrdersModal" title="Daftar Transaksi Tertahan">
+                            <i class="fa-solid fa-pause me-1"></i>Tertahan
+                            <span class="badge bg-danger ms-1" id="heldCountBadge">{{ $heldOrders->count() }}</span>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="openHoldModal()" title="Tahan Transaksi Ini Sementara">
+                            <i class="fa-solid fa-clock-rotate-left"></i> Tahan
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="clearCart()" title="Kosongkan Keranjang">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
                     </div>
                 </div>
-                <button type="button" class="btn btn-sm btn-outline-danger" onclick="clearCart()" title="Kosongkan Keranjang">
-                    <i class="fa-solid fa-trash-can me-1"></i> Reset
-                </button>
+
+                <!-- Pilih Pelanggan / Instansi -->
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-light text-muted"><i class="fa-solid fa-user"></i></span>
+                    <select id="posCustomerSelect" class="form-select form-select-sm">
+                        <option value="">Pelanggan Umum (Tanpa Nama)</option>
+                        @foreach($customers as $cust)
+                            <option value="{{ $cust->id }}">{{ $cust->nama }} ({{ $cust->tipe }})</option>
+                        @endforeach
+                    </select>
+                    <a href="{{ route('customers.index') }}" class="btn btn-outline-secondary" title="Kelola Pelanggan"><i class="fa-solid fa-address-book"></i></a>
+                </div>
             </div>
 
             <!-- Cart Table Items -->
@@ -373,27 +428,39 @@
                 <!-- Payment Method -->
                 <div class="mb-3">
                     <label class="form-label small fw-semibold text-muted mb-1">Metode Pembayaran:</label>
-                    <div class="btn-group w-100 flex-wrap" role="group">
+                    <div class="d-flex gap-1 flex-wrap" role="group">
                         <input type="radio" class="btn-check" name="payment_method" id="payTunai" value="Tunai" checked onchange="onPaymentMethodChange()">
-                        <label class="btn btn-outline-primary btn-sm py-2 px-1 flex-fill" for="payTunai">
+                        <label class="btn btn-outline-primary btn-sm py-2 px-2 flex-fill" for="payTunai">
                             <i class="fa-solid fa-money-bill-wave me-1"></i> Tunai
                         </label>
 
                         <input type="radio" class="btn-check" name="payment_method" id="payQris" value="QRIS" onchange="onPaymentMethodChange()">
-                        <label class="btn btn-outline-primary btn-sm py-2 px-1 flex-fill" for="payQris">
+                        <label class="btn btn-outline-primary btn-sm py-2 px-2 flex-fill" for="payQris">
                             <i class="fa-solid fa-qrcode me-1"></i> QRIS
                         </label>
 
                         <input type="radio" class="btn-check" name="payment_method" id="payTransfer" value="Transfer Bank" onchange="onPaymentMethodChange()">
-                        <label class="btn btn-outline-primary btn-sm py-2 px-1 flex-fill" for="payTransfer">
+                        <label class="btn btn-outline-primary btn-sm py-2 px-2 flex-fill" for="payTransfer">
                             <i class="fa-solid fa-building-columns me-1"></i> Transfer
                         </label>
 
                         <input type="radio" class="btn-check" name="payment_method" id="payDebit" value="Debit" onchange="onPaymentMethodChange()">
-                        <label class="btn btn-outline-primary btn-sm py-2 px-1 flex-fill" for="payDebit">
+                        <label class="btn btn-outline-primary btn-sm py-2 px-2 flex-fill" for="payDebit">
                             <i class="fa-solid fa-credit-card me-1"></i> Debit
                         </label>
+
+                        <input type="radio" class="btn-check" name="payment_method" id="payTempo" value="Tempo" onchange="onPaymentMethodChange()">
+                        <label class="btn btn-outline-warning text-dark btn-sm py-2 px-2 flex-fill" for="payTempo">
+                            <i class="fa-solid fa-clock me-1"></i> Tempo
+                        </label>
                     </div>
+                </div>
+
+                <!-- Jatuh Tempo & Uang Muka (Khusus Tempo) -->
+                <div id="tempoBox" class="mb-3 p-2 bg-warning bg-opacity-10 border border-warning-subtle rounded" style="display: none;">
+                    <label class="form-label small fw-semibold text-dark mb-1">Tanggal Jatuh Tempo Piutang:</label>
+                    <input type="date" id="posDueDateInput" class="form-control form-control-sm mb-1" value="{{ date('Y-m-d', strtotime('+14 days')) }}">
+                    <small class="text-muted d-block" style="font-size: 0.72rem;">Wajib memilih Pelanggan di atas. Isi Uang Diterima di bawah jika ada DP (atau biarkan 0).</small>
                 </div>
 
                 <!-- Cash Received & Quick Buttons (Only for Tunai) -->
@@ -448,9 +515,11 @@
             <div class="modal-body p-3 bg-light">
                 <div class="thermal-receipt shadow-sm" id="thermalReceiptContent">
                     <div class="text-center mb-2">
-                        <h6 class="fw-bold mb-0">ATK POS</h6>
-                        <small>Toko Alat Tulis Kantor</small><br>
-                        <small>Jl. Raya Utama No. 88, Telp: 0812-3456-7890</small>
+                        <h6 class="fw-bold mb-0">{{ $setting->nama_toko }}</h6>
+                        @if($setting->subjudul_toko)<small>{{ $setting->subjudul_toko }}</small><br>@endif
+                        @if($setting->alamat_toko || $setting->telepon_toko)
+                            <small>{{ $setting->alamat_toko }}{{ ($setting->alamat_toko && $setting->telepon_toko) ? ', ' : '' }}{{ $setting->telepon_toko ? 'Telp: ' . $setting->telepon_toko : '' }}</small>
+                        @endif
                     </div>
                     <div class="border-top border-bottom py-1 my-2" style="border-style: dashed !important;">
                         <div class="d-flex justify-content-between">
@@ -460,6 +529,10 @@
                         <div class="d-flex justify-content-between">
                             <span>Kasir: <strong id="recCashier">{{ auth()->user()->name }}</strong></span>
                             <span>Metode: <strong id="recMethod">Tunai</strong></span>
+                        </div>
+                        <div class="d-flex justify-content-between" id="recCustomerRow" style="display: none !important;">
+                            <span>Pelanggan:</span>
+                            <strong id="recCustomer">-</strong>
                         </div>
                     </div>
                     <div id="recItemsList"></div>
@@ -481,25 +554,71 @@
                             <span id="recPaid">Rp 0</span>
                         </div>
                         <div class="d-flex justify-content-between">
-                            <span>Kembalian:</span>
+                            <span id="recChangeLabel">Kembalian:</span>
                             <span id="recChange">Rp 0</span>
                         </div>
                     </div>
                     <div class="text-center mt-3 pt-2 border-top" style="border-style: dashed !important;">
-                        <small class="d-block">Terima Kasih Atas Kunjungan Anda!</small>
-                        <small class="text-muted" style="font-size: 11px;">Barang yang sudah dibeli tidak dapat dikembalikan</small>
+                        <small class="d-block" style="white-space: pre-line;">{{ $setting->footer_struk ?: "Terima Kasih Atas Kunjungan Anda!\nBarang yang sudah dibeli tidak dapat dikembalikan" }}</small>
                     </div>
                 </div>
             </div>
-            <div class="modal-footer bg-white d-flex justify-content-between">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" onclick="resetPos()">
+            <div class="modal-footer bg-white d-flex flex-wrap justify-content-between gap-2">
+                <button type="button" class="btn btn-outline-secondary btn-sm flex-grow-1 flex-sm-grow-0" data-bs-dismiss="modal" onclick="resetPos()">
                     <i class="fa-solid fa-plus me-1"></i> Transaksi Baru
                 </button>
-                <div class="d-flex gap-2">
-                    <button type="button" class="btn btn-primary" onclick="printReceiptPopup()">
+                <div class="d-flex flex-wrap gap-2 flex-grow-1 flex-sm-grow-0 justify-content-end">
+                    <button type="button" class="btn btn-dark btn-sm flex-grow-1 flex-sm-grow-0" onclick="printLastReceiptBluetooth()">
+                        <i class="fa-brands fa-bluetooth-b me-1"></i> Cetak Bluetooth
+                    </button>
+                    <button type="button" class="btn btn-primary btn-sm flex-grow-1 flex-sm-grow-0" onclick="printReceiptPopup()">
                         <i class="fa-solid fa-print me-1"></i> Cetak Struk
                     </button>
                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Simpan Sementara (Hold Order) -->
+<div class="modal fade" id="saveHoldModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h6 class="modal-title fw-bold"><i class="fa-solid fa-pause text-primary me-2"></i>Tahan Transaksi Sementara</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Nama Penanda / Antrean Pelanggan <span class="text-danger">*</span></label>
+                    <input type="text" id="holdRefNameInput" class="form-control" placeholder="Contoh: Ibu Ani / Fotokopi 50 lbr / Antrean 2">
+                </div>
+                <div>
+                    <label class="form-label small fw-semibold">Catatan (Opsional)</label>
+                    <input type="text" id="holdNoteInput" class="form-control" placeholder="Contoh: Tunggu selesai jilid">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-sm btn-light border" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-sm btn-primary px-4" onclick="confirmHoldOrder()">Simpan Antrean</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Daftar Antrean Tertahan -->
+<div class="modal fade" id="heldOrdersModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h6 class="modal-title fw-bold"><i class="fa-solid fa-clock-rotate-left text-warning me-2"></i>Daftar Keranjang Tertahan</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-2 p-sm-3 bg-light" id="heldOrdersListContainer">
+                <!-- Rendered via JS -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Tutup</button>
             </div>
         </div>
     </div>
@@ -549,9 +668,14 @@
 @endsection
 
 @section('scripts')
+<script src="{{ asset('js/thermal-bluetooth.js') }}"></script>
 <script>
-    // Cart state
+    // Cart & Hold Orders state
     let cart = [];
+    let currentHeldOrderId = null;
+    let lastCompletedSale = null;
+    let heldOrdersList = {!! json_encode($heldOrders) !!};
+    const storeSetting = {!! json_encode($setting) !!};
     const productsData = {!! json_encode($products) !!};
     const productsMap = {};
     productsData.forEach(p => { productsMap[p.id] = p; });
@@ -641,12 +765,21 @@
         });
     });
 
+    // Helper pricing (Grosir otomatis jika qty >= min_grosir)
+    function getItemEffectivePrice(item) {
+        if (item.min_grosir && item.harga_grosir > 0 && item.jumlah >= item.min_grosir) {
+            return { price: parseFloat(item.harga_grosir), isGrosir: true };
+        }
+        return { price: parseFloat(item.harga_jual_reguler), isGrosir: false };
+    }
+
     // Cart Management
     function addToCart(productId) {
         const product = productsMap[productId];
         if (!product) return;
 
-        if (product.stok <= 0) {
+        const isService = !!product.is_service;
+        if (!isService && product.stok <= 0) {
             alert(`Stok '${product.nama_barang}' habis!`);
             return;
         }
@@ -654,7 +787,7 @@
         const existingItem = cart.find(item => item.product_id === productId);
 
         if (existingItem) {
-            if (existingItem.jumlah + 1 > product.stok) {
+            if (!isService && existingItem.jumlah + 1 > product.stok) {
                 alert(`Jumlah melebihi stok yang tersedia (${product.stok} ${product.satuan})!`);
                 return;
             }
@@ -664,8 +797,12 @@
                 product_id: product.id,
                 nama_barang: product.nama_barang,
                 kode_barang: product.kode_barang,
-                harga_jual: parseFloat(product.harga_jual),
-                stok: parseInt(product.stok),
+                harga_jual_reguler: parseFloat(product.harga_jual),
+                min_grosir: product.min_grosir ? parseInt(product.min_grosir) : null,
+                harga_grosir: product.harga_grosir ? parseFloat(product.harga_grosir) : null,
+                diskon_item: 0,
+                is_service: isService,
+                stok: parseInt(product.stok || 0),
                 satuan: product.satuan,
                 jumlah: 1,
                 variant_badge: product.variant_badge || null
@@ -680,7 +817,7 @@
         if (!item) return;
 
         const val = parseInt(qty) || 1;
-        if (val > item.stok) {
+        if (!item.is_service && val > item.stok) {
             alert(`Stok hanya tersedia ${item.stok} ${item.satuan}!`);
             item.jumlah = item.stok;
         } else if (val <= 0) {
@@ -690,6 +827,15 @@
             item.jumlah = val;
         }
 
+        renderCart();
+    }
+
+    function updateItemDiscount(productId, discVal) {
+        const item = cart.find(i => i.product_id === productId);
+        if (!item) return;
+        const pricing = getItemEffectivePrice(item);
+        const gross = pricing.price * item.jumlah;
+        item.diskon_item = Math.min(gross, Math.max(0, parseFloat(discVal) || 0));
         renderCart();
     }
 
@@ -707,13 +853,13 @@
     function clearCart() {
         if (cart.length > 0 && confirm('Kosongkan keranjang belanja kasir?')) {
             cart = [];
+            currentHeldOrderId = null;
             renderCart();
         }
     }
 
     function renderCart() {
         const tbody = document.getElementById('cartTableBody');
-        const emptyRow = document.getElementById('emptyCartRow');
 
         if (cart.length === 0) {
             tbody.innerHTML = `
@@ -731,30 +877,40 @@
 
         let html = '';
         cart.forEach(item => {
-            const subtotal = item.jumlah * item.harga_jual;
+            const pricing = getItemEffectivePrice(item);
+            const gross = item.jumlah * pricing.price;
+            const itemDisc = Math.min(gross, Math.max(0, parseFloat(item.diskon_item || 0)));
+            const subtotal = Math.max(0, gross - itemDisc);
+
             html += `
                 <tr>
                     <td>
-                        <div class="fw-semibold text-dark text-truncate" style="max-width: 170px;" title="${item.nama_barang}">
+                        <div class="fw-semibold text-dark text-break" style="font-size: 0.86rem; line-height: 1.3;">
                             ${item.nama_barang}
                         </div>
-                        <div class="d-flex align-items-center flex-wrap gap-1 mt-0.5">
-                            <small class="text-muted">Rp ${Number(item.harga_jual).toLocaleString('id-ID')} / ${item.satuan}</small>
+                        <div class="d-flex align-items-center flex-wrap gap-1 mt-1">
+                            <small class="text-muted">Rp ${Number(pricing.price).toLocaleString('id-ID')} / ${item.satuan}</small>
+                            ${pricing.isGrosir ? `<span class="badge bg-primary text-white" style="font-size: 0.65rem;">Grosir</span>` : ''}
+                            ${item.is_service ? `<span class="badge bg-info text-dark" style="font-size: 0.65rem;">Jasa</span>` : ''}
                             ${item.variant_badge ? `
                                 <span class="badge" style="background-color: ${item.variant_badge.bg}; color: ${item.variant_badge.text}; font-size: 0.65rem; padding: 1px 5px; border-radius: 4px; font-weight: 600;">
                                     <span style="color: ${item.variant_badge.dot}; margin-right: 2px;">●</span> ${item.variant_badge.label}
                                 </span>
                             ` : ''}
                         </div>
+                        <div class="mt-1 d-flex align-items-center gap-1">
+                            <small class="text-muted" style="font-size: 0.7rem;">Diskon item:</small>
+                            <input type="number" class="form-control form-control-sm py-0 px-1 text-end" style="width: 78px; font-size: 0.72rem;" min="0" step="500" value="${itemDisc}" onchange="updateItemDiscount(${item.product_id}, this.value)" title="Diskon khusus item ini (Rp)">
+                        </div>
                     </td>
                     <td>
                         <div class="d-flex align-items-center justify-content-center gap-1">
                             <button type="button" class="btn btn-sm btn-light border px-2 py-0" onclick="changeCartQty(${item.product_id}, -1)">-</button>
-                            <input type="number" class="form-control form-control-sm text-center p-0" style="width: 45px;" value="${item.jumlah}" min="1" max="${item.stok}" onchange="updateCartQty(${item.product_id}, this.value)">
+                            <input type="number" class="form-control form-control-sm text-center p-0" style="width: 44px;" value="${item.jumlah}" min="1" ${item.is_service ? '' : 'max="' + item.stok + '"'} onchange="updateCartQty(${item.product_id}, this.value)">
                             <button type="button" class="btn btn-sm btn-light border px-2 py-0" onclick="changeCartQty(${item.product_id}, 1)">+</button>
                         </div>
                     </td>
-                    <td class="text-end fw-bold text-dark">
+                    <td class="text-end fw-bold text-dark text-nowrap" style="font-size: 0.85rem;">
                         Rp ${Number(subtotal).toLocaleString('id-ID')}
                     </td>
                     <td class="text-center">
@@ -771,12 +927,19 @@
         calculateTotal();
     }
 
-    function calculateTotal() {
+    function getCartSubtotal() {
         let subtotal = 0;
         cart.forEach(item => {
-            subtotal += (item.jumlah * item.harga_jual);
+            const pricing = getItemEffectivePrice(item);
+            const gross = item.jumlah * pricing.price;
+            const itemDisc = Math.min(gross, Math.max(0, parseFloat(item.diskon_item || 0)));
+            subtotal += Math.max(0, gross - itemDisc);
         });
+        return subtotal;
+    }
 
+    function calculateTotal() {
+        const subtotal = getCartSubtotal();
         const discount = parseFloat(document.getElementById('discountInput').value) || 0;
         const total = Math.max(0, subtotal - discount);
 
@@ -796,9 +959,8 @@
             }
         }
 
-        // Check payment method
         const paymentMethod = document.querySelector('input[name="payment_method"]:checked')?.value || 'Tunai';
-        if (paymentMethod !== 'Tunai') {
+        if (paymentMethod !== 'Tunai' && paymentMethod !== 'Tempo') {
             document.getElementById('cashInput').value = total;
         }
 
@@ -806,16 +968,28 @@
     }
 
     function calculateChange() {
-        let subtotal = 0;
-        cart.forEach(item => { subtotal += (item.jumlah * item.harga_jual); });
+        const subtotal = getCartSubtotal();
         const discount = parseFloat(document.getElementById('discountInput').value) || 0;
         const total = Math.max(0, subtotal - discount);
+        const method = document.querySelector('input[name="payment_method"]:checked')?.value || 'Tunai';
 
         const cash = parseFloat(document.getElementById('cashInput').value) || 0;
         const change = cash - total;
 
         const changeDisplay = document.getElementById('changeDisplay');
         const changeBox = document.getElementById('changeBox');
+
+        if (method === 'Tempo') {
+            const sisa = Math.max(0, total - cash);
+            changeDisplay.innerText = 'Sisa Tempo: Rp ' + Number(sisa).toLocaleString('id-ID');
+            changeDisplay.className = 'fs-5 text-warning-emphasis font-monospace fw-bold';
+            if (changeBox) {
+                changeBox.style.backgroundColor = '#fefce8';
+                changeBox.style.borderColor = '#fde68a';
+            }
+            return;
+        }
+
         if (change >= 0) {
             changeDisplay.innerText = 'Rp ' + Number(change).toLocaleString('id-ID');
             changeDisplay.className = 'fs-4 text-success font-monospace fw-bold';
@@ -836,18 +1010,26 @@
     function onPaymentMethodChange() {
         const method = document.querySelector('input[name="payment_method"]:checked')?.value;
         const tunaiBox = document.getElementById('tunaiBox');
+        const tempoBox = document.getElementById('tempoBox');
 
         if (method === 'Tunai') {
             tunaiBox.style.display = 'block';
+            if (tempoBox) tempoBox.style.display = 'none';
+        } else if (method === 'Tempo') {
+            tunaiBox.style.display = 'block';
+            if (tempoBox) tempoBox.style.display = 'block';
+            if (!document.getElementById('cashInput').value) {
+                document.getElementById('cashInput').value = 0;
+            }
         } else {
             tunaiBox.style.display = 'none';
+            if (tempoBox) tempoBox.style.display = 'none';
         }
         calculateTotal();
     }
 
     function setExactCash() {
-        let subtotal = 0;
-        cart.forEach(item => { subtotal += (item.jumlah * item.harga_jual); });
+        const subtotal = getCartSubtotal();
         const discount = parseFloat(document.getElementById('discountInput').value) || 0;
         const total = Math.max(0, subtotal - discount);
 
@@ -866,6 +1048,138 @@
         calculateChange();
     }
 
+    // Hold Order Functions
+    function openHoldModal() {
+        if (cart.length === 0) {
+            alert('Keranjang masih kosong. Tambahkan barang sebelum menahan transaksi.');
+            return;
+        }
+        document.getElementById('holdRefNameInput').value = '';
+        document.getElementById('holdNoteInput').value = '';
+        new bootstrap.Modal(document.getElementById('saveHoldModal')).show();
+    }
+
+    async function confirmHoldOrder() {
+        const refName = document.getElementById('holdRefNameInput').value.trim();
+        if (!refName) {
+            alert('Masukkan nama penanda atau antrean pelanggan terlebih dahulu.');
+            return;
+        }
+
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+        const holdUrl = "{{ route('pos.hold', [], false) }}";
+
+        try {
+            const res = await fetch(holdUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({
+                    nama_referensi: refName,
+                    customer_id: document.getElementById('posCustomerSelect').value || null,
+                    items: cart,
+                    diskon: parseFloat(document.getElementById('discountInput').value) || 0,
+                    catatan: document.getElementById('holdNoteInput').value.trim()
+                })
+            });
+            const result = await res.json();
+            if (!res.ok || !result.success) {
+                alert(result.message || 'Gagal menyimpan transaksi sementara.');
+                return;
+            }
+
+            heldOrdersList.unshift(result.hold);
+            document.getElementById('heldCountBadge').textContent = heldOrdersList.length;
+            renderHeldOrdersList();
+
+            bootstrap.Modal.getInstance(document.getElementById('saveHoldModal'))?.hide();
+            cart = [];
+            currentHeldOrderId = null;
+            document.getElementById('discountInput').value = 0;
+            renderCart();
+        } catch (e) {
+            alert('Gagal menyimpan antrean sementara: ' + e.message);
+        }
+    }
+
+    function renderHeldOrdersList() {
+        const container = document.getElementById('heldOrdersListContainer');
+        if (!container) return;
+
+        if (!heldOrdersList || heldOrdersList.length === 0) {
+            container.innerHTML = `<div class="text-center py-4 text-muted bg-white rounded">Belum ada transaksi yang ditahan sementara.</div>`;
+            return;
+        }
+
+        let html = '<div class="d-flex flex-column gap-2">';
+        heldOrdersList.forEach(h => {
+            const itemCount = (h.items_json || []).reduce((sum, i) => sum + (parseInt(i.jumlah) || 0), 0);
+            html += `
+                <div class="card border p-3 bg-white">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <div>
+                            <div class="fw-bold text-dark">${h.nama_referensi}</div>
+                            <small class="text-muted font-monospace">${h.kode_hold} &bull; ${itemCount} Item</small>
+                            ${h.customer ? `<div class="small text-primary">${h.customer.nama}</div>` : ''}
+                            ${h.catatan ? `<div class="small text-muted">${h.catatan}</div>` : ''}
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-sm btn-primary" onclick="resumeHeldOrder(${h.id})">
+                                <i class="fa-solid fa-play me-1"></i> Lanjutkan
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteHeldOrder(${h.id})" title="Hapus">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        html += '</div>';
+        container.innerHTML = html;
+    }
+
+    function resumeHeldOrder(holdId) {
+        const found = heldOrdersList.find(h => h.id === holdId);
+        if (!found) return;
+
+        if (cart.length > 0 && !confirm('Keranjang saat ini akan diganti dengan antrean yang dipilih. Lanjutkan?')) {
+            return;
+        }
+
+        cart = found.items_json || [];
+        currentHeldOrderId = found.id;
+        document.getElementById('discountInput').value = found.diskon || 0;
+        if (found.customer_id) {
+            document.getElementById('posCustomerSelect').value = found.customer_id;
+        }
+        renderCart();
+        bootstrap.Modal.getInstance(document.getElementById('heldOrdersModal'))?.hide();
+    }
+
+    async function deleteHeldOrder(holdId) {
+        if (!confirm('Hapus transaksi tertahan ini?')) return;
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+        try {
+            const res = await fetch('/pos/hold/' + holdId, {
+                method: 'DELETE',
+                headers: { 'X-CSRF-TOKEN': csrfToken, 'Accept': 'application/json' }
+            });
+            if (res.ok) {
+                heldOrdersList = heldOrdersList.filter(h => h.id !== holdId);
+                document.getElementById('heldCountBadge').textContent = heldOrdersList.length;
+                if (currentHeldOrderId === holdId) currentHeldOrderId = null;
+                renderHeldOrdersList();
+            }
+        } catch (e) {}
+    }
+
+    document.getElementById('heldOrdersModal')?.addEventListener('show.bs.modal', renderHeldOrdersList);
+
     // Checkout Submit
     async function submitCheckout() {
         if (cart.length === 0) {
@@ -873,13 +1187,18 @@
             return;
         }
 
-        let subtotal = 0;
-        cart.forEach(item => { subtotal += (item.jumlah * item.harga_jual); });
+        const subtotal = getCartSubtotal();
         const discount = parseFloat(document.getElementById('discountInput').value) || 0;
         const total = Math.max(0, subtotal - discount);
 
         const method = document.querySelector('input[name="payment_method"]:checked')?.value || 'Tunai';
+        const customerId = document.getElementById('posCustomerSelect').value || null;
         const cash = parseFloat(document.getElementById('cashInput').value) || 0;
+
+        if (method === 'Tempo' && !customerId) {
+            alert('Untuk pembayaran Tempo / Kasbon, wajib memilih Pelanggan / Instansi terlebih dahulu.');
+            return;
+        }
 
         if (method === 'Tunai' && cash < total) {
             alert(`Uang pembayaran kurang! Total tagihan: Rp ${Number(total).toLocaleString('id-ID')}, Uang dibayar: Rp ${Number(cash).toLocaleString('id-ID')}`);
@@ -891,18 +1210,23 @@
         btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span> Memproses...`;
 
         try {
+            const nominalBayar = method === 'Tunai' ? cash : (method === 'Tempo' ? cash : total);
             const payload = {
-                items: cart.map(i => ({ product_id: i.product_id, jumlah: i.jumlah })),
+                items: cart.map(i => ({
+                    product_id: i.product_id,
+                    jumlah: i.jumlah,
+                    diskon_item: i.diskon_item || 0
+                })),
+                customer_id: customerId,
+                held_order_id: currentHeldOrderId,
                 diskon: discount,
-                nominal_bayar: method === 'Tunai' ? cash : total,
+                nominal_bayar: nominalBayar,
                 metode_pembayaran: method,
+                jatuh_tempo: method === 'Tempo' ? (document.getElementById('posDueDateInput')?.value || null) : null,
                 catatan: ''
             };
 
-            const csrfTokenMeta = document.querySelector('meta[name="csrf-token"]');
-            const csrfToken = csrfTokenMeta ? csrfTokenMeta.getAttribute('content') : '';
-
-            // Gunakan URL relatif agar request selalu mengikuti domain/tunnel HTTPS yang sedang aktif
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             const checkoutUrl = "{{ route('sales.store', [], false) }}";
 
             const response = await fetch(checkoutUrl, {
@@ -916,7 +1240,6 @@
                 body: JSON.stringify(payload)
             });
 
-            // Tangani status HTTP jika non-200
             if (!response.ok) {
                 let errorMsg = `Gagal memproses transaksi (HTTP ${response.status})`;
                 try {
@@ -934,10 +1257,8 @@
                     }
                 }
 
-                // Kembalikan tombol ke kondisi semula sebelum memunculkan dialog peringatan
                 btn.disabled = false;
                 btn.innerHTML = `<i class="fa-solid fa-circle-check fs-5"></i> <span class="fw-bold">Bayar & Simpan Transaksi</span>`;
-
                 alert('Pemberitahuan Kasir:\n' + errorMsg);
                 return;
             }
@@ -945,23 +1266,33 @@
             const result = await response.json();
 
             if (result.success) {
-                // Populate receipt modal
                 const sale = result.sale;
+                lastCompletedSale = sale;
                 currentReceiptUrl = result.receipt_url;
 
                 document.getElementById('recTrxNo').innerText = sale.nomor_transaksi;
                 document.getElementById('recDate').innerText = new Date(sale.tanggal_transaksi).toLocaleString('id-ID');
-                document.getElementById('recMethod').innerText = sale.metode_pembayaran;
+                document.getElementById('recMethod').innerText = sale.metode_pembayaran + ' (' + (sale.status_pembayaran || 'Lunas') + ')';
+
+                const custRow = document.getElementById('recCustomerRow');
+                if (sale.customer && custRow) {
+                    custRow.style.removeProperty('display');
+                    document.getElementById('recCustomer').innerText = sale.customer.nama;
+                } else if (custRow) {
+                    custRow.style.setProperty('display', 'none', 'important');
+                }
 
                 let itemsHtml = '';
                 sale.details.forEach(d => {
                     const vBadge = (d.product && d.product.variant_badge) ? d.product.variant_badge : null;
+                    const unitHarga = d.harga_jual ?? d.harga_satuan ?? 0;
                     itemsHtml += `
                         <div class="d-flex justify-content-between mb-1">
                             <div>
                                 <span>${d.product ? d.product.nama_barang : 'Barang'}</span>
+                                ${d.is_grosir ? `<span class="badge bg-primary ms-1" style="font-size: 0.65rem;">Grosir</span>` : ''}
                                 ${vBadge ? `<span class="badge ms-1" style="background-color: ${vBadge.bg}; color: ${vBadge.text}; font-size: 0.65rem; padding: 1px 5px;"><span style="color: ${vBadge.dot};">●</span> ${vBadge.label}</span>` : ''}
-                                <small class="text-muted d-block" style="font-size: 0.75rem;">x${d.jumlah} @ Rp ${Number(d.harga_satuan).toLocaleString('id-ID')}</small>
+                                <small class="text-muted d-block" style="font-size: 0.75rem;">x${d.jumlah} @ Rp ${Number(unitHarga).toLocaleString('id-ID')}</small>
                             </div>
                             <div class="fw-semibold">Rp ${Number(d.subtotal).toLocaleString('id-ID')}</div>
                         </div>
@@ -972,18 +1303,28 @@
                 document.getElementById('recDiscount').innerText = '- Rp ' + Number(sale.diskon).toLocaleString('id-ID');
                 document.getElementById('recTotal').innerText = 'Rp ' + Number(sale.total_bayar).toLocaleString('id-ID');
                 document.getElementById('recPaid').innerText = 'Rp ' + Number(sale.nominal_bayar).toLocaleString('id-ID');
-                document.getElementById('recChange').innerText = 'Rp ' + Number(sale.kembalian).toLocaleString('id-ID');
+
+                if (Number(sale.sisa_piutang || 0) > 0) {
+                    document.getElementById('recChangeLabel').innerText = 'Sisa Tempo:';
+                    document.getElementById('recChange').innerText = 'Rp ' + Number(sale.sisa_piutang).toLocaleString('id-ID');
+                } else {
+                    document.getElementById('recChangeLabel').innerText = 'Kembalian:';
+                    document.getElementById('recChange').innerText = 'Rp ' + Number(sale.kembalian).toLocaleString('id-ID');
+                }
 
                 // Update product stock locally
                 sale.details.forEach(d => {
-                    if (productsMap[d.product_id]) {
+                    if (productsMap[d.product_id] && !productsMap[d.product_id].is_service) {
                         productsMap[d.product_id].stok -= d.jumlah;
                     }
                 });
 
-                // Open receipt modal
                 const modal = new bootstrap.Modal(document.getElementById('receiptModal'));
                 modal.show();
+
+                if (storeSetting && storeSetting.auto_print_struk) {
+                    printReceiptPopup();
+                }
             } else {
                 btn.disabled = false;
                 btn.innerHTML = `<i class="fa-solid fa-circle-check fs-5"></i> <span class="fw-bold">Bayar & Simpan Transaksi</span>`;
@@ -991,8 +1332,6 @@
             }
         } catch (error) {
             console.error('POS Checkout Error:', error);
-
-            // Kembalikan tombol ke kondisi semula agar tidak macet di status "Memproses..."
             btn.disabled = false;
             btn.innerHTML = `<i class="fa-solid fa-circle-check fs-5"></i> <span class="fw-bold">Bayar & Simpan Transaksi</span>`;
 
@@ -1002,11 +1341,44 @@
             } else {
                 userMsg = 'Terjadi kendala: ' + (error.message || 'Tidak dapat menyelesaikan transaksi');
             }
-
             alert('Pemberitahuan Kasir:\n' + userMsg);
         } finally {
             btn.disabled = false;
             btn.innerHTML = `<i class="fa-solid fa-circle-check fs-5"></i> <span class="fw-bold">Bayar & Simpan Transaksi</span>`;
+        }
+    }
+
+    async function printLastReceiptBluetooth() {
+        if (!lastCompletedSale) {
+            alert('Belum ada data transaksi untuk dicetak.');
+            return;
+        }
+        try {
+            const payload = {
+                store: storeSetting,
+                nomor_transaksi: lastCompletedSale.nomor_transaksi,
+                tanggal_label: new Date(lastCompletedSale.tanggal_transaksi).toLocaleString('id-ID'),
+                kasir: lastCompletedSale.user?.name || '{{ auth()->user()->name }}',
+                pelanggan: lastCompletedSale.customer?.nama || null,
+                metode_pembayaran: lastCompletedSale.metode_pembayaran + ' (' + (lastCompletedSale.status_pembayaran || 'Lunas') + ')',
+                items: (lastCompletedSale.details || []).map(d => ({
+                    nama: d.product ? d.product.nama_barang : 'Barang',
+                    jumlah: d.jumlah,
+                    harga_satuan: parseFloat(d.harga_jual ?? d.harga_satuan ?? 0),
+                    diskon_item: parseFloat(d.diskon_item ?? 0),
+                    subtotal: parseFloat(d.subtotal),
+                    is_grosir: !!d.is_grosir
+                })),
+                subtotal: parseFloat(lastCompletedSale.subtotal),
+                diskon: parseFloat(lastCompletedSale.diskon),
+                total_bayar: parseFloat(lastCompletedSale.total_bayar),
+                nominal_bayar: parseFloat(lastCompletedSale.nominal_bayar),
+                kembalian: parseFloat(lastCompletedSale.kembalian),
+                sisa_piutang: parseFloat(lastCompletedSale.sisa_piutang || 0)
+            };
+            await window.ThermalBluetoothPrinter.printReceipt(payload, storeSetting?.ukuran_kertas || '58mm');
+        } catch (err) {
+            alert('Info Printer Bluetooth:\n' + (err.message || err));
         }
     }
 

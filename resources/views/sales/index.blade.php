@@ -53,8 +53,10 @@
                     <option value="QRIS" {{ $paymentMethod === 'QRIS' ? 'selected' : '' }}>QRIS</option>
                     <option value="Transfer Bank" {{ $paymentMethod === 'Transfer Bank' ? 'selected' : '' }}>Transfer Bank</option>
                     <option value="Debit" {{ $paymentMethod === 'Debit' ? 'selected' : '' }}>Debit</option>
+                    <option value="Tempo" {{ $paymentMethod === 'Tempo' ? 'selected' : '' }}>Tempo / Piutang</option>
                 </select>
             </div>
+            @if(auth()->user()->role === 'admin')
             <div class="col-md-2 col-6">
                 <select name="cashier_id" class="form-select form-select-sm">
                     <option value="">Semua Kasir</option>
@@ -63,6 +65,7 @@
                     @endforeach
                 </select>
             </div>
+            @endif
             <div class="col-md-1 col-12 d-flex gap-1">
                 <button type="submit" class="btn btn-sm btn-secondary w-100">Filter</button>
                 @if($search || $startDate || $endDate || $paymentMethod || $cashierId)
@@ -85,19 +88,20 @@
     </div>
 
     <div class="card-body p-0">
-        <div class="table-responsive">
+        <!-- Desktop Table View -->
+        <div class="table-responsive d-none d-md-block">
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                     <tr>
                         <th style="width: 50px;">No</th>
                         <th>No. Transaksi</th>
-                        <th>Tanggal & Waktu</th>
-                        <th>Kasir</th>
-                        <th class="text-center">Total Item</th>
+                        <th>Tanggal &amp; Waktu</th>
+                        <th>Kasir / Pelanggan</th>
+                        <th class="text-center">Item</th>
                         <th class="text-end">Diskon</th>
                         <th class="text-end">Total Bayar</th>
-                        <th>Metode</th>
-                        <th class="text-center" style="width: 130px;">Aksi</th>
+                        <th>Metode &amp; Status</th>
+                        <th class="text-center" style="width: 140px;">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -109,8 +113,13 @@
                                 {{ $sale->nomor_transaksi }}
                             </a>
                         </td>
-                        <td>{{ $sale->tanggal_transaksi->format('d/m/Y H:i') }}</td>
-                        <td class="small">{{ $sale->user->name ?? '-' }}</td>
+                        <td class="small">{{ $sale->tanggal_transaksi->format('d/m/Y H:i') }}</td>
+                        <td class="small">
+                            <div>{{ $sale->user->name ?? '-' }}</div>
+                            @if($sale->customer)
+                                <small class="text-primary fw-semibold">{{ $sale->customer->nama }}</small>
+                            @endif
+                        </td>
                         <td class="text-center font-monospace fw-bold">{{ $sale->total_item }}</td>
                         <td class="text-end text-muted small">
                             {{ $sale->diskon > 0 ? 'Rp ' . number_format($sale->diskon, 0, ',', '.') : '-' }}
@@ -119,9 +128,12 @@
                             Rp {{ number_format($sale->total_bayar, 0, ',', '.') }}
                         </td>
                         <td>
-                            <span class="badge bg-light text-dark border">
-                                {{ $sale->metode_pembayaran }}
-                            </span>
+                            <span class="badge bg-light text-dark border">{{ $sale->metode_pembayaran }}</span>
+                            @if(($sale->status_pembayaran ?? 'Lunas') === 'Tempo')
+                                <span class="badge bg-warning text-dark">Tempo</span>
+                            @elseif(($sale->status_pembayaran ?? 'Lunas') === 'Dibatalkan')
+                                <span class="badge bg-danger">Dibatalkan / Retur</span>
+                            @endif
                         </td>
                         <td class="text-center">
                             <div class="btn-group btn-group-sm">
@@ -131,6 +143,11 @@
                                 <a href="{{ route('sales.receipt', $sale->id) }}" target="_blank" class="btn btn-outline-secondary" title="Cetak Ulang Struk">
                                     <i class="fa-solid fa-print"></i>
                                 </a>
+                                @if(($sale->status_pembayaran ?? 'Lunas') !== 'Dibatalkan')
+                                <a href="{{ route('returns.sales.create', $sale->id) }}" class="btn btn-outline-danger" title="Retur Barang">
+                                    <i class="fa-solid fa-rotate-left"></i>
+                                </a>
+                                @endif
                             </div>
                         </td>
                     </tr>
@@ -144,6 +161,41 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
+
+        <!-- Mobile Card List View -->
+        <div class="d-block d-md-none p-2 bg-light">
+            <div class="d-flex flex-column gap-2">
+                @forelse($sales as $sale)
+                <div class="card border shadow-sm p-3 bg-white">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                        <a href="{{ route('sales.show', $sale->id) }}" class="font-monospace fw-bold text-primary text-decoration-none">{{ $sale->nomor_transaksi }}</a>
+                        <div class="d-flex flex-wrap gap-1 justify-content-end">
+                            <span class="badge bg-light text-dark border">{{ $sale->metode_pembayaran }}</span>
+                            @if(($sale->status_pembayaran ?? 'Lunas') === 'Tempo')
+                                <span class="badge bg-warning text-dark">Tempo</span>
+                            @elseif(($sale->status_pembayaran ?? 'Lunas') === 'Dibatalkan')
+                                <span class="badge bg-danger">Retur</span>
+                            @endif
+                        </div>
+                    </div>
+                    <div class="small text-muted mb-2">
+                        {{ $sale->tanggal_transaksi->format('d/m/Y H:i') }} &bull; Kasir: {{ $sale->user->name ?? '-' }}
+                        @if($sale->customer) <br>Pelanggan: <strong class="text-dark">{{ $sale->customer->nama }}</strong> @endif
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center bg-light p-2 rounded border mb-2">
+                        <span class="small text-muted">{{ $sale->total_item }} item</span>
+                        <strong class="text-primary fs-6">Rp {{ number_format($sale->total_bayar, 0, ',', '.') }}</strong>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="{{ route('sales.show', $sale->id) }}" class="btn btn-sm btn-outline-primary flex-grow-1">Detail</a>
+                        <a href="{{ route('sales.receipt', $sale->id) }}" target="_blank" class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-print me-1"></i> Struk</a>
+                    </div>
+                </div>
+                @empty
+                <div class="text-center py-4 text-muted bg-white rounded p-3">Tidak ada transaksi penjualan.</div>
+                @endforelse
+            </div>
         </div>
     </div>
 

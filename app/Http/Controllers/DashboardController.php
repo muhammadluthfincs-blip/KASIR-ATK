@@ -33,13 +33,14 @@ class DashboardController extends Controller
         $totalDiscountToday = (clone $salesTodayQuery)->sum('diskon');
         $netProfitToday = max(0, $profitToday - $totalDiscountToday);
 
-        // Low stock products (stok <= stok_minimum)
+        // Low stock products (stok <= stok_minimum, exclude services)
         $lowStockProducts = Product::with('category')
+            ->where('is_service', false)
             ->whereColumn('stok', '<=', 'stok_minimum')
             ->orderBy('stok', 'asc')
             ->limit(10)
             ->get();
-        $lowStockCount = Product::whereColumn('stok', '<=', 'stok_minimum')->count();
+        $lowStockCount = Product::where('is_service', false)->whereColumn('stok', '<=', 'stok_minimum')->count();
 
         // Top 5 selling products (all time or this month)
         $topProducts = SaleDetail::select('product_id', DB::raw('SUM(jumlah) as total_sold'), DB::raw('SUM(subtotal) as total_revenue'))

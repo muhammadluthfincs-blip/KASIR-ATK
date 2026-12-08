@@ -10,26 +10,28 @@
         background: #ffffff;
         border: 1px solid #e2e8f0;
         border-radius: 12px;
-        padding: 24px 28px;
+        padding: clamp(14px, 3vw, 24px);
         box-shadow: 0 1px 3px rgba(0,0,0,0.03);
     }
     .shift-tag {
         font-size: 0.72rem;
         letter-spacing: 1.5px;
         font-weight: 700;
-        color: #94a3b8;
+        color: #64748b;
         text-transform: uppercase;
     }
     .shift-cashier-title {
-        font-size: 1.25rem;
+        font-size: clamp(1.05rem, 2.2vw, 1.25rem);
         font-weight: 700;
         color: #1e293b;
+        word-break: break-word;
     }
     .shift-total-amount {
-        font-size: 2.2rem;
+        font-size: clamp(1.3rem, 3vw, 2.1rem);
         font-weight: 800;
-        color: #eab308;
+        color: #ca8a04;
         letter-spacing: -0.5px;
+        word-break: break-word;
     }
     .closing-stat-card {
         border-radius: 12px;
@@ -65,40 +67,87 @@
 <!-- Filter & Action Header -->
 <div class="card mb-4 border-0 shadow-sm" style="border: 1px solid #e2e8f0 !important;">
     <div class="card-body p-3">
-        <form action="{{ route('cashier.closing') }}" method="GET" class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-            <div class="d-flex align-items-center flex-wrap gap-3">
-                <div class="d-flex align-items-center gap-2">
-                    <label class="form-label mb-0 fw-semibold text-secondary small text-nowrap">Tanggal Transaksi:</label>
-                    <div class="input-group input-group-sm" style="width: 170px;">
-                        <input type="date" name="date" class="form-control" value="{{ $date }}" onchange="this.form.submit()">
-                    </div>
-                </div>
-
-                @if(auth()->user()->role === 'admin')
-                <div class="d-flex align-items-center gap-2">
-                    <label class="form-label mb-0 fw-semibold text-secondary small text-nowrap">Kasir:</label>
-                    <select name="cashier_id" class="form-select form-select-sm" onchange="this.form.submit()" style="width: 180px;">
-                        <option value="">-- Semua Kasir --</option>
-                        @foreach($cashiersList as $c)
-                            <option value="{{ $c->id }}" {{ $cashier->id == $c->id ? 'selected' : '' }}>{{ $c->name }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                @endif
+        <form action="{{ route('cashier.closing') }}" method="GET" class="row g-2 align-items-end">
+            <div class="col-md-3 col-6">
+                <label class="form-label mb-1 fw-semibold text-secondary small">Tanggal Transaksi:</label>
+                <input type="date" name="date" class="form-control form-control-sm" value="{{ $date }}" onchange="this.form.submit()">
             </div>
 
+            @if(auth()->user()->role === 'admin')
+            <div class="col-md-3 col-6">
+                <label class="form-label mb-1 fw-semibold text-secondary small">Kasir:</label>
+                <select name="cashier_id" class="form-select form-select-sm" onchange="this.form.submit()">
+                    @foreach($cashiersList as $c)
+                        <option value="{{ $c->id }}" {{ $cashier->id == $c->id ? 'selected' : '' }}>{{ $c->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            @endif
+
             <!-- Action Buttons: Thermal & A4 -->
-            <div class="d-flex flex-wrap align-items-center gap-2 w-100 w-md-auto ms-md-auto mt-2 mt-md-0">
+            <div class="col-md-{{ auth()->user()->role === 'admin' ? '6' : '9' }} col-12 d-flex flex-wrap align-items-center justify-content-md-end gap-2 mt-2 mt-md-0">
                 <button type="button" class="btn btn-sm btn-outline-primary d-flex align-items-center justify-content-center gap-2 px-3 py-2 shadow-sm flex-grow-1 flex-md-grow-0" data-bs-toggle="modal" data-bs-target="#thermalClosingModal">
                     <i class="fa-solid fa-print"></i>
-                    <span>Cetak Struk Rekap (Thermal)</span>
+                    <span>Cetak Struk Rekap</span>
                 </button>
                 <a href="{{ route('cashier.closing.print-a4', ['date' => $date, 'cashier_id' => $cashier->id]) }}" target="_blank" class="btn btn-sm btn-primary d-flex align-items-center justify-content-center gap-2 px-3 py-2 shadow-sm flex-grow-1 flex-md-grow-0">
                     <i class="fa-solid fa-file-invoice"></i>
-                    <span>Cetak Laporan Lengkap (A4)</span>
+                    <span>Laporan Lengkap (A4)</span>
                 </a>
             </div>
         </form>
+    </div>
+</div>
+
+<!-- Kontrol Shift Kasir (Buka Kasir / Modal Awal & Hitung Laci Fisik) -->
+<div class="card border-0 shadow-sm mb-4" style="border: 1px solid #cbd5e1 !important; border-radius: 12px;">
+    <div class="card-body p-3">
+        @if(!$shift)
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <div class="fw-bold text-dark"><i class="fa-solid fa-cash-register text-primary me-2"></i>Status Shift: Belum Dibuka</div>
+                    <small class="text-muted">Catat modal awal uang receh/kembalian di laci sebelum melayani transaksi hari ini.</small>
+                </div>
+                <button type="button" class="btn btn-sm btn-success px-3 py-2" data-bs-toggle="modal" data-bs-target="#openShiftModal">
+                    <i class="fa-solid fa-play me-1"></i> Buka Shift &amp; Isi Modal Awal
+                </button>
+            </div>
+        @elseif($shift->status === 'Buka')
+            @php $expectedDrawer = (float) $shift->modal_awal + (float) $cashInDrawer; @endphp
+            <div class="row g-3 align-items-center">
+                <div class="col-md-7 col-12">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <span class="badge bg-success">SHIFT SEDANG BUKA</span>
+                        <span class="small text-muted">Sejak {{ $shift->waktu_buka->format('H:i') }} WIB</span>
+                    </div>
+                    <div class="small text-dark">
+                        Modal Awal Laci: <strong class="font-monospace">Rp {{ number_format($shift->modal_awal, 0, ',', '.') }}</strong> &bull;
+                        Seharusnya di Laci (Modal + Tunai): <strong class="text-primary font-monospace">Rp {{ number_format($expectedDrawer, 0, ',', '.') }}</strong>
+                    </div>
+                </div>
+                <div class="col-md-5 col-12 text-md-end">
+                    <button type="button" class="btn btn-sm btn-warning px-3 py-2 fw-semibold w-100 w-md-auto" data-bs-toggle="modal" data-bs-target="#closeShiftModal">
+                        <i class="fa-solid fa-lock me-1"></i> Tutup Shift &amp; Hitung Uang Fisik
+                    </button>
+                </div>
+            </div>
+        @else
+            <div class="row g-2 align-items-center">
+                <div class="col-md-8 col-12">
+                    <span class="badge bg-secondary mb-1">SHIFT SUDAH DITUTUP ({{ $shift->waktu_tutup?->format('H:i') }} WIB)</span>
+                    <div class="small text-dark">
+                        Modal Awal: <strong>Rp {{ number_format($shift->modal_awal, 0, ',', '.') }}</strong> &bull;
+                        Uang Fisik Laci: <strong>Rp {{ number_format($shift->uang_fisik_aktual, 0, ',', '.') }}</strong>
+                    </div>
+                </div>
+                <div class="col-md-4 col-12 text-md-end">
+                    <span class="small text-muted d-block">Selisih Kas Laci:</span>
+                    <strong class="fs-6 font-monospace {{ $shift->selisih < 0 ? 'text-danger' : ($shift->selisih > 0 ? 'text-primary' : 'text-success') }}">
+                        {{ $shift->selisih == 0 ? 'Rp 0 (Sesuai / Pas)' : (($shift->selisih > 0 ? '+' : '-') . ' Rp ' . number_format(abs($shift->selisih), 0, ',', '.')) }}
+                    </strong>
+                </div>
+            </div>
+        @endif
     </div>
 </div>
 
@@ -350,5 +399,73 @@
         </div>
     </div>
 </div>
+
+<!-- Modal Buka Shift Kasir (Modal Awal) -->
+<div class="modal fade" id="openShiftModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form action="{{ route('cashier.shift.open') }}" method="POST">
+                @csrf
+                <div class="modal-header bg-success text-white">
+                    <h6 class="modal-title fw-bold"><i class="fa-solid fa-play me-2"></i>Buka Shift Kasir</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Modal Awal Uang Kembalian di Laci (Rp) <span class="text-danger">*</span></label>
+                        <input type="number" name="modal_awal" class="form-control form-control-lg font-monospace" min="0" step="1000" value="100000" required>
+                        <small class="text-muted">Masukkan total uang tunai yang disiapkan di laci saat mulai buka kasir.</small>
+                    </div>
+                    <div>
+                        <label class="form-label small fw-semibold">Catatan Shift</label>
+                        <input type="text" name="catatan" class="form-control" placeholder="Contoh: Shift Pagi">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-sm btn-light border" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-sm btn-success px-4">Mulai Buka Kasir</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Tutup Shift & Rekonsiliasi Laci -->
+@if($shift && $shift->status === 'Buka')
+<div class="modal fade" id="closeShiftModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form action="{{ route('cashier.shift.close', $shift->id) }}" method="POST">
+                @csrf
+                <div class="modal-header bg-warning text-dark">
+                    <h6 class="modal-title fw-bold"><i class="fa-solid fa-lock me-2"></i>Tutup Shift &amp; Hitung Uang Laci</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    @php $expectedDrawerModal = (float) $shift->modal_awal + (float) $cashInDrawer; @endphp
+                    <div class="p-3 bg-light rounded border mb-3 small">
+                        <div class="d-flex justify-content-between mb-1"><span>Modal Awal Laci:</span><strong class="font-monospace">Rp {{ number_format($shift->modal_awal, 0, ',', '.') }}</strong></div>
+                        <div class="d-flex justify-content-between mb-1"><span>Penjualan Tunai Sistem:</span><strong class="font-monospace text-success">+ Rp {{ number_format($cashInDrawer, 0, ',', '.') }}</strong></div>
+                        <hr class="my-1">
+                        <div class="d-flex justify-content-between"><span>Seharusnya Ada di Laci:</span><strong class="font-monospace text-primary">Rp {{ number_format($expectedDrawerModal, 0, ',', '.') }}</strong></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Total Uang Fisik Hasil Hitung di Laci (Rp) <span class="text-danger">*</span></label>
+                        <input type="number" name="uang_fisik_aktual" class="form-control form-control-lg font-monospace" min="0" step="500" value="{{ $expectedDrawerModal }}" required>
+                    </div>
+                    <div>
+                        <label class="form-label small fw-semibold">Catatan Tutup Kasir</label>
+                        <textarea name="catatan" class="form-control" rows="2" placeholder="Keterangan jika ada selisih kas...">{{ $shift->catatan }}</textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-sm btn-light border" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-sm btn-warning px-4 fw-bold">Konfirmasi &amp; Tutup Shift</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@endif
 @endsection
 

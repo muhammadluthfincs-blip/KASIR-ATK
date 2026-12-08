@@ -64,6 +64,7 @@ class PurchaseController extends Controller
             'tanggal_pembelian' => 'required|date',
             'metode_pembayaran' => 'required|in:Tunai,Transfer Bank,Tempo',
             'status_pembayaran' => 'required|in:Lunas,Belum Lunas',
+            'jatuh_tempo' => 'nullable|date',
             'catatan' => 'nullable|string',
             'items' => 'required|array|min:1',
             'items.*.product_id' => 'required|exists:products,id',
@@ -85,6 +86,8 @@ class PurchaseController extends Controller
                 $totalPembelian += $item['jumlah'] * $item['harga_beli'];
             }
 
+            $isBelumLunas = $request->status_pembayaran === 'Belum Lunas';
+
             $purchase = Purchase::create([
                 'nomor_pembelian' => $nomorPembelian,
                 'supplier_id' => $request->supplier_id,
@@ -93,6 +96,8 @@ class PurchaseController extends Controller
                 'total_pembelian' => $totalPembelian,
                 'metode_pembayaran' => $request->metode_pembayaran,
                 'status_pembayaran' => $request->status_pembayaran,
+                'jatuh_tempo' => $isBelumLunas ? ($request->jatuh_tempo ?: Carbon::parse($request->tanggal_pembelian)->addDays(14)) : null,
+                'sisa_hutang' => $isBelumLunas ? $totalPembelian : 0,
                 'catatan' => $request->catatan,
             ]);
 
@@ -136,8 +141,18 @@ class PurchaseController extends Controller
 
     public function show(Purchase $purchase)
     {
-        $purchase->load('supplier', 'user', 'details.product');
+        $purchase->load('supplier', 'user', 'details.product', 'returns.details.product');
         return view('purchases.show', compact('purchase'));
+    }
+
+    public function markPaid(Purchase $purchase)
+    {
+        $purchase->update([
+            'status_pembayaran' => 'Lunas',
+            'sisa_hutang' => 0,
+        ]);
+
+        return back()->with('success', "Hutang PO {$purchase->nomor_pembelian} telah ditandai Lunas.");
     }
 
     public function print(Purchase $purchase)

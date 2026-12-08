@@ -136,28 +136,35 @@
         </div>
 
     @elseif($tab === 'profit')
-        <!-- TAB 2: Keuntungan Kotor -->
-        <div class="card-header bg-light d-flex justify-content-between align-items-center">
-            <span class="fw-bold">Laporan Estimasi Keuntungan Kotor (Laba Penjualan)</span>
-            <span class="badge bg-success">Margin: {{ number_format($data['marginPercent'], 2) }}%</span>
+        <!-- TAB 2: Keuntungan Kotor & Laba Bersih -->
+        <div class="card-header bg-light d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span class="fw-bold">Laporan Analisa Laba Kotor & Laba Bersih</span>
+            <div class="d-flex align-items-center gap-2">
+                <a href="{{ route('expenses.index') }}" class="btn btn-sm btn-outline-primary">Kelola Biaya Operasional</a>
+                <span class="badge bg-success">Margin: {{ number_format($data['marginPercent'], 2) }}%</span>
+            </div>
         </div>
         <div class="card-body p-0">
-            <div class="row g-0 border-bottom bg-light p-3">
-                <div class="col-md-3 col-6 text-center border-end">
-                    <span class="small text-muted d-block">Total Omset Penjualan:</span>
-                    <strong class="fs-5 text-primary">Rp {{ number_format($data['totalRevenue'], 0, ',', '.') }}</strong>
+            <div class="row g-2 border-bottom bg-light p-3">
+                <div class="col-lg col-md-4 col-6 text-center">
+                    <span class="small text-muted d-block">Omset Penjualan</span>
+                    <strong class="fs-6 text-primary">Rp {{ number_format($data['totalRevenue'], 0, ',', '.') }}</strong>
                 </div>
-                <div class="col-md-3 col-6 text-center border-end">
-                    <span class="small text-muted d-block">Total Modal Pokok (HPP):</span>
-                    <strong class="fs-5 text-secondary">Rp {{ number_format($data['totalHpp'], 0, ',', '.') }}</strong>
+                <div class="col-lg col-md-4 col-6 text-center">
+                    <span class="small text-muted d-block">Modal Pokok (HPP)</span>
+                    <strong class="fs-6 text-secondary">Rp {{ number_format($data['totalHpp'], 0, ',', '.') }}</strong>
                 </div>
-                <div class="col-md-3 col-6 text-center border-end">
-                    <span class="small text-muted d-block">Laba Kotor Bersih:</span>
-                    <strong class="fs-5 text-success">Rp {{ number_format($data['grossProfit'], 0, ',', '.') }}</strong>
+                <div class="col-lg col-md-4 col-6 text-center">
+                    <span class="small text-muted d-block">Laba Kotor</span>
+                    <strong class="fs-6 text-success">Rp {{ number_format($data['grossProfit'], 0, ',', '.') }}</strong>
                 </div>
-                <div class="col-md-3 col-6 text-center">
-                    <span class="small text-muted d-block">Persentase Margin:</span>
-                    <strong class="fs-5 text-info">{{ number_format($data['marginPercent'], 2) }}%</strong>
+                <div class="col-lg col-md-6 col-6 text-center">
+                    <span class="small text-muted d-block">Biaya Operasional</span>
+                    <strong class="fs-6 text-danger">- Rp {{ number_format($data['totalExpenses'] ?? 0, 0, ',', '.') }}</strong>
+                </div>
+                <div class="col-lg col-md-6 col-12 text-center">
+                    <span class="small text-muted d-block">Laba Bersih Toko</span>
+                    <strong class="fs-5 {{ ($data['netProfit'] ?? 0) >= 0 ? 'text-success' : 'text-danger' }}">Rp {{ number_format($data['netProfit'] ?? $data['grossProfit'], 0, ',', '.') }}</strong>
                 </div>
             </div>
 

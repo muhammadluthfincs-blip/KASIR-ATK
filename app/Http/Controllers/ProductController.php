@@ -48,12 +48,14 @@ class ProductController extends Controller
                 return $query->where('category_id', $categoryId);
             })
             ->when($status, function ($query, $status) {
-                if ($status === 'habis') {
-                    return $query->where('stok', '<=', 0);
+                if ($status === 'jasa') {
+                    return $query->where('is_service', true);
+                } elseif ($status === 'habis') {
+                    return $query->where('is_service', false)->where('stok', '<=', 0);
                 } elseif ($status === 'menipis') {
-                    return $query->where('stok', '>', 0)->whereColumn('stok', '<=', 'stok_minimum');
+                    return $query->where('is_service', false)->where('stok', '>', 0)->whereColumn('stok', '<=', 'stok_minimum');
                 } elseif ($status === 'aman') {
-                    return $query->whereColumn('stok', '>', 'stok_minimum');
+                    return $query->where('is_service', false)->whereColumn('stok', '>', 'stok_minimum');
                 }
             })
             ->when($color, function ($query, $color) {
@@ -76,6 +78,8 @@ class ProductController extends Controller
 
     public function store(Request $request)
     {
+        $isService = $request->boolean('is_service');
+
         $validated = $request->validate([
             'kode_barang' => 'nullable|string|max:50|unique:products,kode_barang',
             'barcode' => 'nullable|string|max:50|unique:products,barcode',
@@ -84,8 +88,10 @@ class ProductController extends Controller
             'satuan' => 'required|string|max:30',
             'harga_beli' => 'required|numeric|min:0',
             'harga_jual' => 'required|numeric|min:0|gte:harga_beli',
-            'stok' => 'required|integer|min:0',
-            'stok_minimum' => 'required|integer|min:0',
+            'min_grosir' => 'nullable|integer|min:2',
+            'harga_grosir' => 'nullable|numeric|min:0',
+            'stok' => $isService ? 'nullable|integer|min:0' : 'required|integer|min:0',
+            'stok_minimum' => $isService ? 'nullable|integer|min:0' : 'required|integer|min:0',
             'deskripsi' => 'nullable|string',
         ], [
             'nama_barang.required' => 'Nama barang wajib diisi.',
@@ -94,11 +100,22 @@ class ProductController extends Controller
             'harga_beli.required' => 'Harga beli wajib diisi.',
             'harga_jual.required' => 'Harga jual wajib diisi.',
             'harga_jual.gte' => 'Harga jual harus lebih besar atau sama dengan harga beli.',
+            'min_grosir.min' => 'Minimal jumlah grosir minimal 2 unit.',
             'stok.required' => 'Stok awal wajib diisi.',
             'stok_minimum.required' => 'Stok minimum wajib diisi.',
             'kode_barang.unique' => 'Kode barang sudah digunakan.',
             'barcode.unique' => 'Barcode sudah digunakan.',
         ]);
+
+        $validated['is_service'] = $isService;
+        if ($isService) {
+            $validated['stok'] = 0;
+            $validated['stok_minimum'] = 0;
+        }
+        if (empty($validated['min_grosir']) || empty($validated['harga_grosir'])) {
+            $validated['min_grosir'] = null;
+            $validated['harga_grosir'] = null;
+        }
 
         if (empty($validated['kode_barang'])) {
             $validated['kode_barang'] = $this->generateProductCode();
@@ -107,7 +124,7 @@ class ProductController extends Controller
         DB::transaction(function () use ($validated) {
             $product = Product::create($validated);
 
-            if ($product->stok > 0) {
+            if (!$product->is_service && $product->stok > 0) {
                 StockMovement::create([
                     'product_id' => $product->id,
                     'user_id' => Auth::id(),
@@ -140,6 +157,8 @@ class ProductController extends Controller
 
     public function update(Request $request, Product $product)
     {
+        $isService = $request->boolean('is_service');
+
         $validated = $request->validate([
             'kode_barang' => ['required', 'string', 'max:50', Rule::unique('products', 'kode_barang')->ignore($product->id)],
             'barcode' => ['nullable', 'string', 'max:50', Rule::unique('products', 'barcode')->ignore($product->id)],
@@ -148,7 +167,9 @@ class ProductController extends Controller
             'satuan' => 'required|string|max:30',
             'harga_beli' => 'required|numeric|min:0',
             'harga_jual' => 'required|numeric|min:0|gte:harga_beli',
-            'stok_minimum' => 'required|integer|min:0',
+            'min_grosir' => 'nullable|integer|min:2',
+            'harga_grosir' => 'nullable|numeric|min:0',
+            'stok_minimum' => $isService ? 'nullable|integer|min:0' : 'required|integer|min:0',
             'deskripsi' => 'nullable|string',
         ], [
             'nama_barang.required' => 'Nama barang wajib diisi.',
@@ -157,8 +178,18 @@ class ProductController extends Controller
             'harga_beli.required' => 'Harga beli wajib diisi.',
             'harga_jual.required' => 'Harga jual wajib diisi.',
             'harga_jual.gte' => 'Harga jual harus lebih besar atau sama dengan harga beli.',
+            'min_grosir.min' => 'Minimal jumlah grosir minimal 2 unit.',
             'stok_minimum.required' => 'Stok minimum wajib diisi.',
         ]);
+
+        $validated['is_service'] = $isService;
+        if ($isService) {
+            $validated['stok_minimum'] = 0;
+        }
+        if (empty($validated['min_grosir']) || empty($validated['harga_grosir'])) {
+            $validated['min_grosir'] = null;
+            $validated['harga_grosir'] = null;
+        }
 
         $product->update($validated);
 

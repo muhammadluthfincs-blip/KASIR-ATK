@@ -13,6 +13,7 @@ class Sale extends Model
         'nomor_transaksi',
         'tanggal_transaksi',
         'user_id',
+        'customer_id',
         'total_item',
         'subtotal',
         'diskon',
@@ -20,6 +21,9 @@ class Sale extends Model
         'nominal_bayar',
         'kembalian',
         'metode_pembayaran',
+        'status_pembayaran',
+        'jatuh_tempo',
+        'sisa_piutang',
         'catatan',
     ];
 
@@ -27,12 +31,14 @@ class Sale extends Model
     {
         return [
             'tanggal_transaksi' => 'datetime',
+            'jatuh_tempo' => 'date',
             'total_item' => 'integer',
             'subtotal' => 'decimal:2',
             'diskon' => 'decimal:2',
             'total_bayar' => 'decimal:2',
             'nominal_bayar' => 'decimal:2',
             'kembalian' => 'decimal:2',
+            'sisa_piutang' => 'decimal:2',
         ];
     }
 
@@ -41,9 +47,24 @@ class Sale extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
     public function details()
     {
         return $this->hasMany(SaleDetail::class);
+    }
+
+    public function returns()
+    {
+        return $this->hasMany(SaleReturn::class);
+    }
+
+    public function payments()
+    {
+        return $this->hasMany(CustomerPayment::class);
     }
 }
 

@@ -17,11 +17,14 @@ class Product extends Model
         'satuan',
         'harga_beli',
         'harga_jual',
+        'min_grosir',
+        'harga_grosir',
         'stok',
         'stok_minimum',
         'deskripsi',
         'image',
         'is_active',
+        'is_service',
     ];
 
     protected $appends = ['variant_badge'];
@@ -31,9 +34,12 @@ class Product extends Model
         return [
             'harga_beli' => 'decimal:2',
             'harga_jual' => 'decimal:2',
+            'min_grosir' => 'integer',
+            'harga_grosir' => 'decimal:2',
             'stok' => 'integer',
             'stok_minimum' => 'integer',
             'is_active' => 'boolean',
+            'is_service' => 'boolean',
         ];
     }
 
@@ -64,6 +70,9 @@ class Product extends Model
 
     public function getStockStatusAttribute(): string
     {
+        if ($this->is_service) {
+            return 'jasa';
+        }
         if ($this->stok <= 0) {
             return 'habis';
         } elseif ($this->stok <= $this->stok_minimum) {
@@ -74,6 +83,13 @@ class Product extends Model
 
     public function getStockStatusBadgeAttribute(): array
     {
+        if ($this->is_service) {
+            return [
+                'class' => 'bg-info bg-opacity-10 text-info border border-info-subtle',
+                'label' => 'Jasa / Layanan',
+                'icon' => 'fa-briefcase',
+            ];
+        }
         if ($this->stok <= 0) {
             return [
                 'class' => 'bg-danger text-white',
@@ -91,6 +107,15 @@ class Product extends Model
             'class' => 'bg-success text-white',
             'label' => 'Stok Aman',
             'icon' => 'fa-circle-check',
+        ];
+    }
+
+    public function getEffectiveUnitPrice(int $qty): array
+    {
+        $isGrosir = $this->min_grosir && $this->harga_grosir > 0 && $qty >= $this->min_grosir;
+        return [
+            'price' => $isGrosir ? (float) $this->harga_grosir : (float) $this->harga_jual,
+            'is_grosir' => $isGrosir,
         ];
     }
 

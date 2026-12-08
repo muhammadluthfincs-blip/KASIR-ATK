@@ -78,6 +78,7 @@
                     <option value="aman" {{ $status === 'aman' ? 'selected' : '' }}>Stok Aman</option>
                     <option value="menipis" {{ $status === 'menipis' ? 'selected' : '' }}>Stok Menipis</option>
                     <option value="habis" {{ $status === 'habis' ? 'selected' : '' }}>Stok Habis</option>
+                    <option value="jasa" {{ $status === 'jasa' ? 'selected' : '' }}>Jasa / Layanan</option>
                 </select>
             </div>
             <div class="col-lg-2 col-md-3 col-6 d-flex gap-2">
@@ -172,16 +173,29 @@
                         </td>
                         @endif
                         <td class="text-end fw-bold text-primary" style="font-size: 0.95rem;">
-                            Rp {{ number_format($prod->harga_jual, 0, ',', '.') }}
+                            <div>Rp {{ number_format($prod->harga_jual, 0, ',', '.') }}</div>
+                            @if($prod->min_grosir && $prod->harga_grosir)
+                                <small class="badge bg-info bg-opacity-10 text-info border border-info-subtle fw-semibold" style="font-size: 0.68rem;">
+                                    Grosir ≥{{ $prod->min_grosir }}: Rp {{ number_format($prod->harga_grosir, 0, ',', '.') }}
+                                </small>
+                            @endif
                         </td>
                         <td class="text-center">
-                            <div class="fw-bold {{ $prod->stok <= $prod->stok_minimum ? ($prod->stok <= 0 ? 'text-danger' : 'text-warning-emphasis') : 'text-success' }}" style="font-size: 0.95rem;">
-                                {{ $prod->stok }}
-                            </div>
-                            <small class="text-muted d-block" style="font-size: 0.72rem;">Min: {{ $prod->stok_minimum }}</small>
+                            @if($prod->is_service)
+                                <span class="text-info fw-semibold small">Tanpa Stok</span>
+                            @else
+                                <div class="fw-bold {{ $prod->stok <= $prod->stok_minimum ? ($prod->stok <= 0 ? 'text-danger' : 'text-warning-emphasis') : 'text-success' }}" style="font-size: 0.95rem;">
+                                    {{ $prod->stok }}
+                                </div>
+                                <small class="text-muted d-block" style="font-size: 0.72rem;">Min: {{ $prod->stok_minimum }}</small>
+                            @endif
                         </td>
                         <td class="text-center">
-                            @if($prod->stok <= 0)
+                            @if($prod->is_service)
+                                <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle px-2 py-1 fw-semibold" style="font-size: 0.75rem;">
+                                    <i class="fa-solid fa-briefcase me-1"></i> Jasa / Layanan
+                                </span>
+                            @elseif($prod->stok <= 0)
                                 <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 fw-semibold" style="font-size: 0.75rem;">
                                     <i class="fa-solid fa-circle-xmark me-1"></i> Stok Habis
                                 </span>
@@ -240,7 +254,11 @@
                             <span class="badge bg-light text-dark border font-monospace" style="font-size: 0.76rem;">{{ $prod->kode_barang }}</span>
                         </div>
                         <div>
-                            @if($prod->stok <= 0)
+                            @if($prod->is_service)
+                                <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle px-2 py-1 fw-semibold" style="font-size: 0.72rem;">
+                                    <i class="fa-solid fa-briefcase me-1"></i> Jasa
+                                </span>
+                            @elseif($prod->stok <= 0)
                                 <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 fw-semibold" style="font-size: 0.72rem;">
                                     <i class="fa-solid fa-circle-xmark me-1"></i> Habis
                                 </span>
@@ -282,13 +300,20 @@
                             <span class="text-muted d-block" style="font-size: 0.68rem; text-transform: uppercase;">Harga Jual</span>
                             <span class="fw-bold text-primary fs-6">Rp {{ number_format($prod->harga_jual, 0, ',', '.') }}</span>
                             <small class="text-muted">/ {{ $prod->satuan }}</small>
+                            @if($prod->min_grosir && $prod->harga_grosir)
+                                <div class="text-info fw-semibold" style="font-size: 0.72rem;">Grosir ≥{{ $prod->min_grosir }}: Rp {{ number_format($prod->harga_grosir, 0, ',', '.') }}</div>
+                            @endif
                         </div>
                         <div class="text-end">
                             <span class="text-muted d-block" style="font-size: 0.68rem; text-transform: uppercase;">Sisa Stok</span>
-                            <span class="fw-bold font-monospace fs-6 {{ $prod->stok <= 0 ? 'text-danger' : ($prod->stok <= $prod->stok_minimum ? 'text-warning-emphasis' : 'text-success') }}">
-                                {{ $prod->stok }} {{ $prod->satuan }}
-                            </span>
-                            <small class="text-muted d-block" style="font-size: 0.68rem;">Min: {{ $prod->stok_minimum }}</small>
+                            @if($prod->is_service)
+                                <span class="fw-bold text-info" style="font-size: 0.85rem;">Non-Stok</span>
+                            @else
+                                <span class="fw-bold font-monospace fs-6 {{ $prod->stok <= 0 ? 'text-danger' : ($prod->stok <= $prod->stok_minimum ? 'text-warning-emphasis' : 'text-success') }}">
+                                    {{ $prod->stok }} {{ $prod->satuan }}
+                                </span>
+                                <small class="text-muted d-block" style="font-size: 0.68rem;">Min: {{ $prod->stok_minimum }}</small>
+                            @endif
                         </div>
                     </div>
 

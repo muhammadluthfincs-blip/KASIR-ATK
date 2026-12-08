@@ -1,3 +1,7 @@
+@php
+    $setting = \App\Models\StoreSetting::current();
+    $paperWidth = $setting->ukuran_kertas === '80mm' ? '80mm' : '58mm';
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -5,7 +9,7 @@
     <title>Struk Rekap Shift - {{ $cashier->name }} ({{ $date }})</title>
     <style>
         @page {
-            size: 58mm auto;
+            size: {{ $paperWidth }} auto;
             margin: 0;
         }
         body {
@@ -16,7 +20,7 @@
             background: #fff;
             margin: 0;
             padding: 8px;
-            width: 58mm;
+            width: {{ $paperWidth }};
         }
         .text-center { text-align: center; }
         .text-end { text-align: right; }
@@ -44,8 +48,8 @@
     </div>
 
     <div class="text-center">
-        <div class="fw-bold" style="font-size: 14px;">ATK POS</div>
-        <div>Toko Alat Tulis Kantor</div>
+        <div class="fw-bold" style="font-size: 14px;">{{ $setting->nama_toko }}</div>
+        <div>{{ $setting->subjudul_toko }}</div>
         <div style="font-size: 10px;">LAPORAN REKAP CLOSING SHIFT</div>
     </div>
 
@@ -57,10 +61,17 @@
     </div>
 
     <div>
-        <div class="d-flex fw-bold"><span>Uang Fisik di Laci:</span><span>Rp {{ number_format($cashInDrawer, 0, ',', '.') }}</span></div>
+        @if(isset($shift) && $shift)
+        <div class="d-flex"><span>Modal Awal Laci:</span><span>Rp {{ number_format($shift->modal_awal, 0, ',', '.') }}</span></div>
+        @endif
+        <div class="d-flex fw-bold"><span>Penjualan Tunai:</span><span>Rp {{ number_format($cashInDrawer, 0, ',', '.') }}</span></div>
         <div class="d-flex"><span>Total Non-Tunai:</span><span>Rp {{ number_format($nonCash, 0, ',', '.') }}</span></div>
         <div class="d-flex"><span>Total Barang:</span><span>{{ $totalItemsSold }} Pcs</span></div>
         <div class="d-flex"><span>Total Diskon:</span><span>-Rp {{ number_format($totalDiscount, 0, ',', '.') }}</span></div>
+        @if(isset($shift) && $shift && $shift->status === 'Tutup')
+        <div class="d-flex"><span>Uang Fisik Laci:</span><span>Rp {{ number_format($shift->uang_fisik_aktual, 0, ',', '.') }}</span></div>
+        <div class="d-flex fw-bold"><span>Selisih Laci:</span><span>Rp {{ number_format($shift->selisih, 0, ',', '.') }}</span></div>
+        @endif
     </div>
 
     <div class="border-dashed fw-bold" style="font-size: 13px;">

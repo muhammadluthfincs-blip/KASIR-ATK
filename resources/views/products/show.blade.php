@@ -88,17 +88,28 @@
         <!-- Pricing Card -->
         <div class="card">
             <div class="card-header bg-light">
-                <span class="fw-bold small text-uppercase text-secondary">Analisa Harga & Margin</span>
+                <span class="fw-bold small text-uppercase text-secondary">
+                    {{ auth()->user()->role === 'admin' ? 'Analisa Harga & Margin' : 'Informasi Harga Jual' }}
+                </span>
             </div>
             <div class="card-body">
+                @if(auth()->user()->role === 'admin')
                 <div class="d-flex justify-content-between mb-2">
                     <span class="text-muted small">Harga Beli (HPP):</span>
                     <strong class="text-dark">Rp {{ number_format($product->harga_beli, 0, ',', '.') }}</strong>
                 </div>
+                @endif
                 <div class="d-flex justify-content-between mb-2">
                     <span class="text-muted small">Harga Jual:</span>
                     <strong class="text-primary fs-6">Rp {{ number_format($product->harga_jual, 0, ',', '.') }}</strong>
                 </div>
+                @if($product->min_grosir && $product->harga_grosir)
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted small">Harga Grosir (≥{{ $product->min_grosir }} {{ $product->satuan }}):</span>
+                    <strong class="text-info">Rp {{ number_format($product->harga_grosir, 0, ',', '.') }}</strong>
+                </div>
+                @endif
+                @if(auth()->user()->role === 'admin')
                 <hr class="my-2">
                 @php
                     $labaUnit = $product->harga_jual - $product->harga_beli;
@@ -112,6 +123,7 @@
                     <span class="text-muted small">Persentase Margin:</span>
                     <strong class="badge bg-success bg-opacity-10 text-success fs-6">{{ number_format($margin, 1) }}%</strong>
                 </div>
+                @endif
             </div>
         </div>
     </div>

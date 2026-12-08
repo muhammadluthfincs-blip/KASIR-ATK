@@ -621,6 +621,14 @@
                 <i class="fa-solid fa-receipt"></i>
                 <span>Riwayat Penjualan</span>
             </a>
+            <a href="{{ route('customers.index') }}" class="sidebar-nav-item {{ request()->routeIs('customers.*') ? 'active' : '' }}">
+                <i class="fa-solid fa-address-book"></i>
+                <span>Pelanggan &amp; Piutang</span>
+            </a>
+            <a href="{{ route('returns.index') }}" class="sidebar-nav-item {{ request()->routeIs('returns.*') ? 'active' : '' }}">
+                <i class="fa-solid fa-rotate-left"></i>
+                <span>Retur Barang</span>
+            </a>
             <a href="{{ route('cashier.closing') }}" class="sidebar-nav-item {{ request()->routeIs('cashier.closing*') ? 'active' : '' }}">
                 <i class="fa-solid fa-file-invoice-dollar"></i>
                 <span>Laporan Harian Kasir</span>
@@ -651,12 +659,20 @@
                 <i class="fa-solid fa-box-archive"></i>
                 <span>Barang Keluar</span>
             </a>
+            <a href="{{ route('stock-opnames.index') }}" class="sidebar-nav-item {{ request()->routeIs('stock-opnames.*') ? 'active' : '' }}">
+                <i class="fa-solid fa-list-check"></i>
+                <span>Stock Opname Fisik</span>
+            </a>
             <a href="{{ route('stocks.index') }}" class="sidebar-nav-item {{ request()->routeIs('stocks.*') ? 'active' : '' }}">
                 <i class="fa-solid fa-clipboard-check"></i>
                 <span>Cek Stok & Kartu Stok</span>
             </a>
 
-            <div class="menu-header">Laporan & Pengaturan</div>
+            <div class="menu-header">Keuangan & Pengaturan</div>
+            <a href="{{ route('expenses.index') }}" class="sidebar-nav-item {{ request()->routeIs('expenses.*') ? 'active' : '' }}">
+                <i class="fa-solid fa-wallet"></i>
+                <span>Biaya Operasional</span>
+            </a>
             <a href="{{ route('reports.index') }}" class="sidebar-nav-item {{ request()->routeIs('reports.*') ? 'active' : '' }}">
                 <i class="fa-solid fa-chart-line"></i>
                 <span>Laporan & Keuntungan</span>
@@ -664,6 +680,10 @@
             <a href="{{ route('notifications.index') }}" class="sidebar-nav-item {{ request()->routeIs('notifications.*') ? 'active' : '' }}">
                 <i class="fa-solid fa-bell"></i>
                 <span>Pusat Notifikasi</span>
+            </a>
+            <a href="{{ route('settings.index') }}" class="sidebar-nav-item {{ request()->routeIs('settings.*') ? 'active' : '' }}">
+                <i class="fa-solid fa-sliders"></i>
+                <span>Pengaturan Toko &amp; Struk</span>
             </a>
             <a href="{{ route('users.index') }}" class="sidebar-nav-item {{ request()->routeIs('users.*') ? 'active' : '' }}">
                 <i class="fa-solid fa-users-gear"></i>
@@ -720,15 +740,15 @@
     <div id="content-wrapper">
         <!-- Top Navbar -->
         <header class="top-navbar d-flex align-items-center justify-content-between flex-nowrap gap-2 min-w-0 w-100">
-            <div class="d-flex align-items-center gap-2 gap-sm-3 min-w-0 flex-shrink-1 overflow-hidden" style="max-width: calc(100% - 140px);">
-                <button class="btn btn-light border flex-shrink-0" id="sidebarToggle" type="button" title="Buka/Tutup Menu Sidebar" style="width: 38px; height: 38px; min-width: 38px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px;">
+            <div class="d-flex align-items-center gap-2 gap-sm-3 min-w-0 flex-grow-1">
+                <button class="btn btn-light border flex-shrink-0" id="sidebarToggle" type="button" title="Buka/Tutup Menu Sidebar" aria-label="Buka atau tutup menu" style="width: 38px; height: 38px; min-width: 38px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px;">
                     <i class="fa-solid fa-bars"></i>
                 </button>
-                <div class="d-none d-sm-block min-w-0 flex-shrink-1 overflow-hidden">
-                    <h5 class="mb-0 fw-bold text-dark text-truncate" style="font-size: clamp(0.92rem, 1.1vw, 1.12rem);">@yield('page_title', 'ATK POS')</h5>
-                    <small class="text-muted text-truncate d-block" style="font-size: clamp(0.72rem, 0.85vw, 0.82rem);">@yield('page_subtitle', 'Sistem Kasir dan Stok Alat Tulis Kantor')</small>
+                <div class="d-none d-sm-block min-w-0 flex-grow-1">
+                    <h5 class="mb-0 fw-bold text-dark" style="font-size: clamp(0.92rem, 1.1vw, 1.12rem); line-height: 1.25;">@yield('page_title', 'ATK POS')</h5>
+                    <small class="text-muted d-block" style="font-size: clamp(0.72rem, 0.85vw, 0.82rem); line-height: 1.3;">@yield('page_subtitle', 'Sistem Kasir dan Stok Alat Tulis Kantor')</small>
                 </div>
-                <div class="d-block d-sm-none min-w-0 flex-shrink-1 text-truncate fw-bold text-dark" style="font-size: 0.88rem; max-width: 125px;">
+                <div class="d-block d-sm-none min-w-0 flex-grow-1 fw-bold text-dark" style="font-size: 0.9rem; line-height: 1.25; word-break: break-word;">
                     @yield('title', 'ATK POS')
                 </div>
             </div>
@@ -741,10 +761,10 @@
                 </div>
 
                 <!-- Notification Bell -->
-                <a href="{{ route('notifications.index') }}" class="btn btn-light border position-relative d-inline-flex align-items-center justify-content-center text-secondary p-0 flex-shrink-0" style="width: 38px; height: 38px; min-width: 38px; border-radius: 10px;" title="Pusat Notifikasi">
+                <a href="{{ route('notifications.index') }}" class="btn btn-light border position-relative d-inline-flex align-items-center justify-content-center text-secondary p-0 flex-shrink-0" style="width: 38px; height: 38px; min-width: 38px; border-radius: 10px;" title="Pusat Notifikasi" aria-label="Pusat Notifikasi">
                     <i class="fa-solid fa-bell fs-6"></i>
                     @php
-                        $notifCount = \App\Models\Product::where('stok', '<=', \Illuminate\Support\Facades\DB::raw('stok_minimum'))->count();
+                        $notifCount = \App\Models\Product::where('is_service', false)->where('stok', '<=', \Illuminate\Support\Facades\DB::raw('stok_minimum'))->count();
                     @endphp
                     @if($notifCount > 0 && !session('notifications_marked_read'))
                     <span style="position: absolute; top: 6px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background-color: #ef4444; border: 2px solid #ffffff;"></span>
@@ -830,18 +850,18 @@
         <!-- Flash Notifications -->
         <main class="main-container">
             @if(session('success'))
-            <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 shadow-sm py-2 px-3 mb-3 border-0" style="border-radius: 10px; font-size: 0.88rem; background-color: #ecfdf5; color: #065f46;" role="alert">
-                <i class="fa-solid fa-circle-check text-success flex-shrink-0"></i>
-                <div class="fw-medium text-truncate me-2">{{ session('success') }}</div>
-                <button type="button" class="btn-close p-2 ms-auto" data-bs-dismiss="alert" aria-label="Close" style="font-size: 0.7rem;"></button>
+            <div class="alert alert-success alert-dismissible fade show d-flex align-items-start gap-2 shadow-sm py-2 px-3 mb-3 border-0" style="border-radius: 10px; font-size: 0.88rem; background-color: #ecfdf5; color: #065f46;" role="alert">
+                <i class="fa-solid fa-circle-check text-success flex-shrink-0 mt-1"></i>
+                <div class="fw-medium flex-grow-1 min-w-0 text-break me-2">{{ session('success') }}</div>
+                <button type="button" class="btn-close p-2 ms-auto flex-shrink-0" data-bs-dismiss="alert" aria-label="Tutup" style="font-size: 0.7rem;"></button>
             </div>
             @endif
 
             @if(session('error'))
-            <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2 shadow-sm py-2 px-3 mb-3 border-0" style="border-radius: 10px; font-size: 0.88rem; background-color: #fef2f2; color: #991b1b;" role="alert">
-                <i class="fa-solid fa-circle-xmark text-danger flex-shrink-0"></i>
-                <div class="fw-medium text-truncate me-2">{{ session('error') }}</div>
-                <button type="button" class="btn-close p-2 ms-auto" data-bs-dismiss="alert" aria-label="Close" style="font-size: 0.7rem;"></button>
+            <div class="alert alert-danger alert-dismissible fade show d-flex align-items-start gap-2 shadow-sm py-2 px-3 mb-3 border-0" style="border-radius: 10px; font-size: 0.88rem; background-color: #fef2f2; color: #991b1b;" role="alert">
+                <i class="fa-solid fa-circle-xmark text-danger flex-shrink-0 mt-1"></i>
+                <div class="fw-medium flex-grow-1 min-w-0 text-break me-2">{{ session('error') }}</div>
+                <button type="button" class="btn-close p-2 ms-auto flex-shrink-0" data-bs-dismiss="alert" aria-label="Tutup" style="font-size: 0.7rem;"></button>
             </div>
             @endif
 

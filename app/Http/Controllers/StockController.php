@@ -34,13 +34,14 @@ class StockController extends Controller
             'oranye' => 'Oranye / Orange',
         ];
 
-        // Stats
-        $totalProducts = Product::count();
-        $safeCount = Product::whereColumn('stok', '>', 'stok_minimum')->count();
-        $lowCount = Product::where('stok', '>', 0)->whereColumn('stok', '<=', 'stok_minimum')->count();
-        $outOfStockCount = Product::where('stok', '<=', 0)->count();
+        // Stats (barang fisik non-jasa)
+        $totalProducts = Product::where('is_service', false)->count();
+        $safeCount = Product::where('is_service', false)->whereColumn('stok', '>', 'stok_minimum')->count();
+        $lowCount = Product::where('is_service', false)->where('stok', '>', 0)->whereColumn('stok', '<=', 'stok_minimum')->count();
+        $outOfStockCount = Product::where('is_service', false)->where('stok', '<=', 0)->count();
 
         $query = Product::with('category')
+            ->where('is_service', false)
             ->when($search, function ($q, $search) {
                 return $q->where(function ($sub) use ($search) {
                     $sub->where('nama_barang', 'like', "%{$search}%")

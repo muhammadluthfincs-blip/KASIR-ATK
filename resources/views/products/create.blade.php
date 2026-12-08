@@ -56,11 +56,11 @@
                             @error('category_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
 
-                        <div class="col-md-4">
+                        <div class="col-md-4 col-12">
                             <label class="form-label fw-semibold small">Satuan Barang <span class="text-danger">*</span></label>
                             <select name="satuan" class="form-select @error('satuan') is-invalid @enderror" required>
                                 @php
-                                    $satuanList = ['Pcs', 'Rim', 'Box', 'Lusin', 'Pak', 'Botol', 'Buah', 'Set', 'Roll', 'Lembar', 'Buku'];
+                                    $satuanList = ['Pcs', 'Rim', 'Box', 'Lusin', 'Pak', 'Botol', 'Buah', 'Set', 'Roll', 'Lembar', 'Buku', 'Jasa'];
                                 @endphp
                                 @foreach($satuanList as $sat)
                                     <option value="{{ $sat }}" {{ old('satuan', 'Pcs') == $sat ? 'selected' : '' }}>{{ $sat }}</option>
@@ -69,7 +69,7 @@
                             @error('satuan') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
 
-                        <div class="col-md-4">
+                        <div class="col-md-4 col-12">
                             <label class="form-label fw-semibold small">Harga Beli / Modal (Rp) <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <span class="input-group-text bg-light">Rp</span>
@@ -78,13 +78,42 @@
                             @error('harga_beli') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
 
-                        <div class="col-md-4">
+                        <div class="col-md-4 col-12">
                             <label class="form-label fw-semibold small">Harga Jual Konsumen (Rp) <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <span class="input-group-text bg-light">Rp</span>
                                 <input type="number" name="harga_jual" id="inputHargaJual" class="form-control @error('harga_jual') is-invalid @enderror" min="0" step="100" placeholder="0" value="{{ old('harga_jual', 0) }}" required>
                             </div>
                             @error('harga_jual') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+
+                        <!-- Opsi Produk Jasa & Harga Grosir -->
+                        <div class="col-12">
+                            <div class="p-3 bg-light rounded-3 border">
+                                <div class="row g-3 align-items-center">
+                                    <div class="col-md-6 col-12">
+                                        <div class="form-check form-switch d-flex align-items-start gap-2 m-0">
+                                            <input class="form-check-input mt-1 ms-0 flex-shrink-0" type="checkbox" role="switch" id="isServiceSwitch" name="is_service" value="1" {{ old('is_service') ? 'checked' : '' }} style="width: 2.5em; height: 1.3em; cursor: pointer;">
+                                            <div>
+                                                <label class="form-check-label fw-semibold text-dark d-block" for="isServiceSwitch" style="cursor: pointer;">
+                                                    Produk Jasa / Layanan (Non-Stok)
+                                                </label>
+                                                <small class="text-muted">Aktifkan untuk Fotokopi, Print, Jilid, atau Laminating agar tidak memotong stok fisik.</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 col-6">
+                                        <label class="form-label fw-semibold small mb-1">Min. Qty Grosir (Opsional)</label>
+                                        <input type="number" name="min_grosir" class="form-control form-control-sm @error('min_grosir') is-invalid @enderror" min="2" placeholder="Contoh: 10" value="{{ old('min_grosir') }}">
+                                        @error('min_grosir') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                    </div>
+                                    <div class="col-md-3 col-6">
+                                        <label class="form-label fw-semibold small mb-1">Harga Grosir / Unit (Rp)</label>
+                                        <input type="number" name="harga_grosir" class="form-control form-control-sm @error('harga_grosir') is-invalid @enderror" min="0" step="100" placeholder="Lebih murah" value="{{ old('harga_grosir') }}">
+                                        @error('harga_grosir') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
                         <!-- Live Margin Indicator -->
@@ -110,16 +139,16 @@
                             </div>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col-md-6" id="stokAwalWrapper">
                             <label class="form-label fw-semibold small">Stok Awal <span class="text-danger">*</span></label>
-                            <input type="number" name="stok" class="form-control @error('stok') is-invalid @enderror" min="0" placeholder="0" value="{{ old('stok', 0) }}" required>
+                            <input type="number" name="stok" id="inputStokAwal" class="form-control @error('stok') is-invalid @enderror" min="0" placeholder="0" value="{{ old('stok', 0) }}" required>
                             <small class="text-muted">Akan dicatat otomatis sebagai saldo stok awal pada kartu stok.</small>
                             @error('stok') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col-md-6" id="stokMinWrapper">
                             <label class="form-label fw-semibold small">Batas Stok Minimum <span class="text-danger">*</span></label>
-                            <input type="number" name="stok_minimum" class="form-control @error('stok_minimum') is-invalid @enderror" min="1" placeholder="5" value="{{ old('stok_minimum', 5) }}" required>
+                            <input type="number" name="stok_minimum" id="inputStokMinimum" class="form-control @error('stok_minimum') is-invalid @enderror" min="0" placeholder="5" value="{{ old('stok_minimum', 5) }}" required>
                             <small class="text-muted">Sistem akan memberi peringatan jika stok mencapai nilai ini.</small>
                             @error('stok_minimum') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
@@ -196,6 +225,34 @@
         beliInput.addEventListener('input', updateMargin);
         jualInput.addEventListener('input', updateMargin);
         updateMargin();
+
+        // Toggle Jasa / Layanan (Non-Stok)
+        const serviceSwitch = document.getElementById('isServiceSwitch');
+        const stokAwalInput = document.getElementById('inputStokAwal');
+        const stokMinInput = document.getElementById('inputStokMinimum');
+        const stokAwalWrap = document.getElementById('stokAwalWrapper');
+        const stokMinWrap = document.getElementById('stokMinWrapper');
+
+        function toggleServiceMode() {
+            if (!serviceSwitch) return;
+            const isService = serviceSwitch.checked;
+            if (stokAwalInput) {
+                stokAwalInput.readOnly = isService;
+                stokAwalInput.required = !isService;
+                if (isService) stokAwalInput.value = 0;
+            }
+            if (stokMinInput) {
+                stokMinInput.readOnly = isService;
+                stokMinInput.required = !isService;
+                if (isService) stokMinInput.value = 0;
+            }
+            if (stokAwalWrap) stokAwalWrap.style.opacity = isService ? '0.55' : '1';
+            if (stokMinWrap) stokMinWrap.style.opacity = isService ? '0.55' : '1';
+        }
+        if (serviceSwitch) {
+            serviceSwitch.addEventListener('change', toggleServiceMode);
+            toggleServiceMode();
+        }
 
         // Audio Beep Synthesizer
         function playBeep() {

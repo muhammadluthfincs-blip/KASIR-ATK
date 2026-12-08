@@ -57,7 +57,8 @@
     </div>
 
     <div class="card-body p-0">
-        <div class="table-responsive">
+        <!-- Desktop Table View -->
+        <div class="table-responsive d-none d-md-block">
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                     <tr>
@@ -86,9 +87,12 @@
                         <td class="small text-muted">{{ $po->user->name ?? '-' }}</td>
                         <td><span class="badge bg-light text-dark border">{{ $po->metode_pembayaran }}</span></td>
                         <td class="text-center">
-                            <span class="badge {{ $po->status_pembayaran === 'Lunas' ? 'bg-success bg-opacity-10 text-success' : 'bg-warning bg-opacity-10 text-warning' }} px-2 py-1">
+                            <span class="badge {{ $po->status_pembayaran === 'Lunas' ? 'bg-success bg-opacity-10 text-success' : 'bg-warning bg-opacity-10 text-warning-emphasis' }} px-2 py-1">
                                 {{ $po->status_pembayaran }}
                             </span>
+                            @if($po->status_pembayaran === 'Belum Lunas' && $po->jatuh_tempo)
+                                <div class="small text-danger" style="font-size: 0.72rem;">Tempo: {{ $po->jatuh_tempo->format('d/m/Y') }}</div>
+                            @endif
                         </td>
                         <td class="text-end fw-bold text-dark">
                             Rp {{ number_format($po->total_pembelian, 0, ',', '.') }}
@@ -114,6 +118,34 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
+
+        <!-- Mobile Card List View -->
+        <div class="d-block d-md-none p-2 bg-light">
+            <div class="d-flex flex-column gap-2">
+                @forelse($purchases as $po)
+                <div class="card border shadow-sm p-3 bg-white">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                        <a href="{{ route('purchases.show', $po->id) }}" class="font-monospace fw-bold text-primary text-decoration-none">{{ $po->nomor_pembelian }}</a>
+                        <span class="badge {{ $po->status_pembayaran === 'Lunas' ? 'bg-success bg-opacity-10 text-success' : 'bg-warning bg-opacity-10 text-warning-emphasis' }}">
+                            {{ $po->status_pembayaran }}
+                        </span>
+                    </div>
+                    <div class="fw-bold text-dark mb-1 text-break">{{ $po->supplier->name ?? '-' }}</div>
+                    <div class="small text-muted mb-2">{{ $po->tanggal_pembelian->format('d/m/Y') }} &bull; {{ $po->metode_pembayaran }}</div>
+                    <div class="d-flex justify-content-between align-items-center bg-light p-2 rounded border mb-2">
+                        <span class="small text-muted">Total Pembelian:</span>
+                        <strong class="text-dark">Rp {{ number_format($po->total_pembelian, 0, ',', '.') }}</strong>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="{{ route('purchases.show', $po->id) }}" class="btn btn-sm btn-outline-primary flex-grow-1">Detail PO</a>
+                        <a href="{{ route('purchases.print', $po->id) }}" target="_blank" class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-print"></i></a>
+                    </div>
+                </div>
+                @empty
+                <div class="text-center py-4 text-muted bg-white rounded p-3">Tidak ada data transaksi pembelian.</div>
+                @endforelse
+            </div>
         </div>
     </div>
 

@@ -51,10 +51,15 @@
 
                     <div class="mb-3">
                         <label class="form-label fw-semibold small">Status Pembayaran <span class="text-danger">*</span></label>
-                        <select name="status_pembayaran" class="form-select" required>
+                        <select name="status_pembayaran" id="poStatusSelect" class="form-select" required>
                             <option value="Lunas" {{ old('status_pembayaran') == 'Lunas' ? 'selected' : '' }}>Lunas</option>
-                            <option value="Belum Lunas" {{ old('status_pembayaran') == 'Belum Lunas' ? 'selected' : '' }}>Belum Lunas</option>
+                            <option value="Belum Lunas" {{ old('status_pembayaran') == 'Belum Lunas' ? 'selected' : '' }}>Belum Lunas (Hutang Tempo)</option>
                         </select>
+                    </div>
+
+                    <div class="mb-3" id="poDueDateGroup" style="display: none;">
+                        <label class="form-label fw-semibold small">Jatuh Tempo Pembayaran</label>
+                        <input type="date" name="jatuh_tempo" class="form-control" value="{{ old('jatuh_tempo', date('Y-m-d', strtotime('+14 days'))) }}">
                     </div>
 
                     <div class="mb-3">
@@ -453,6 +458,15 @@
     // Initial first row
     document.addEventListener('DOMContentLoaded', function () {
         addRow();
+        const poStatusSelect = document.getElementById('poStatusSelect');
+        const poDueDateGroup = document.getElementById('poDueDateGroup');
+        if (poStatusSelect && poDueDateGroup) {
+            const toggleDue = () => {
+                poDueDateGroup.style.display = poStatusSelect.value === 'Belum Lunas' ? 'block' : 'none';
+            };
+            poStatusSelect.addEventListener('change', toggleDue);
+            toggleDue();
+        }
     });
 
     // Form submit validation

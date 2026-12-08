@@ -15,7 +15,18 @@
                         {{ $purchase->status_pembayaran }}
                     </span>
                 </div>
-                <div class="d-flex gap-2">
+                <div class="d-flex flex-wrap gap-2">
+                    @if($purchase->status_pembayaran === 'Belum Lunas')
+                    <form action="{{ route('purchases.mark-paid', $purchase->id) }}" method="POST" onsubmit="return confirm('Tandai PO {{ $purchase->nomor_pembelian }} sudah dibayar Lunas ke supplier?')">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-success">
+                            <i class="fa-solid fa-check me-1"></i> Tandai Lunas
+                        </button>
+                    </form>
+                    @endif
+                    <a href="{{ route('returns.purchases.create', $purchase->id) }}" class="btn btn-sm btn-outline-danger">
+                        <i class="fa-solid fa-rotate-left me-1"></i> Retur Supplier
+                    </a>
                     <a href="{{ route('purchases.print', $purchase->id) }}" target="_blank" class="btn btn-sm btn-outline-secondary">
                         <i class="fa-solid fa-print me-1"></i> Cetak Bukti
                     </a>

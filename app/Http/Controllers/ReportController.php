@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\Expense;
 use App\Models\Product;
 use App\Models\Purchase;
 use App\Models\Sale;
@@ -27,8 +28,9 @@ class ReportController extends Controller
 
         switch ($tab) {
             case 'profit':
-                // Gross profit: Sales between start and end date
+                // Gross & Net profit: Sales minus HPP minus Operational Expenses
                 $sales = Sale::with('details.product')
+                    ->where('status_pembayaran', '!=', 'Dibatalkan')
                     ->whereDate('tanggal_transaksi', '>=', $startDate)
                     ->whereDate('tanggal_transaksi', '<=', $endDate)
                     ->orderBy('tanggal_transaksi', 'desc')
@@ -47,6 +49,13 @@ class ReportController extends Controller
                 $grossProfit = $totalRevenue - $totalHpp;
                 $marginPercent = $totalRevenue > 0 ? ($grossProfit / $totalRevenue) * 100 : 0;
 
+                $expenses = Expense::whereDate('tanggal', '>=', $startDate)
+                    ->whereDate('tanggal', '<=', $endDate)
+                    ->orderBy('tanggal', 'desc')
+                    ->get();
+                $totalExpenses = $expenses->sum('nominal');
+                $netProfit = $grossProfit - $totalExpenses;
+
                 $data = [
                     'sales' => $sales,
                     'totalRevenue' => $totalRevenue,
@@ -54,6 +63,9 @@ class ReportController extends Controller
                     'totalHpp' => $totalHpp,
                     'grossProfit' => $grossProfit,
                     'marginPercent' => $marginPercent,
+                    'expenses' => $expenses,
+                    'totalExpenses' => $totalExpenses,
+                    'netProfit' => $netProfit,
                 ];
                 break;
 
@@ -127,6 +139,7 @@ class ReportController extends Controller
             case 'sales':
             default:
                 $sales = Sale::with('user', 'details.product')
+                    ->where('status_pembayaran', '!=', 'Dibatalkan')
                     ->whereDate('tanggal_transaksi', '>=', $startDate)
                     ->whereDate('tanggal_transaksi', '<=', $endDate)
                     ->orderBy('tanggal_transaksi', 'desc')
@@ -245,7 +258,9 @@ class ReportController extends Controller
                 fputcsv($handle, ['Total Pendapatan Penjualan', $data['totalRevenue']]);
                 fputcsv($handle, ['Total HPP / Modal Pokok', $data['totalHpp']]);
                 fputcsv($handle, ['Estimasi Keuntungan Kotor', $data['grossProfit']]);
-                fputcsv($handle, ['Margin Keuntungan', number_format($data['marginPercent'], 2) . '%']);
+                fputcsv($handle, ['Total Biaya Operasional', $data['totalExpenses'] ?? 0]);
+                fputcsv($handle, ['Estimasi Laba Bersih', $data['netProfit'] ?? $data['grossProfit']]);
+                fputcsv($handle, ['Margin Keuntungan Kotor', number_format($data['marginPercent'], 2) . '%']);
 
             } elseif ($tab === 'purchases') {
                 fputcsv($handle, ['No', 'No. PO Pembelian', 'Tanggal', 'Supplier', 'Metode', 'Status', 'Total (Rp)']);
@@ -331,6 +346,7 @@ class ReportController extends Controller
         switch ($tab) {
             case 'profit':
                 $sales = Sale::with('details.product')
+                    ->where('status_pembayaran', '!=', 'Dibatalkan')
                     ->whereDate('tanggal_transaksi', '>=', $startDate)
                     ->whereDate('tanggal_transaksi', '<=', $endDate)
                     ->orderBy('tanggal_transaksi', 'desc')
@@ -349,6 +365,13 @@ class ReportController extends Controller
                 $grossProfit = $totalRevenue - $totalHpp;
                 $marginPercent = $totalRevenue > 0 ? ($grossProfit / $totalRevenue) * 100 : 0;
 
+                $expenses = Expense::whereDate('tanggal', '>=', $startDate)
+                    ->whereDate('tanggal', '<=', $endDate)
+                    ->orderBy('tanggal', 'desc')
+                    ->get();
+                $totalExpenses = $expenses->sum('nominal');
+                $netProfit = $grossProfit - $totalExpenses;
+
                 return [
                     'sales' => $sales,
                     'totalRevenue' => $totalRevenue,
@@ -356,6 +379,9 @@ class ReportController extends Controller
                     'totalHpp' => $totalHpp,
                     'grossProfit' => $grossProfit,
                     'marginPercent' => $marginPercent,
+                    'expenses' => $expenses,
+                    'totalExpenses' => $totalExpenses,
+                    'netProfit' => $netProfit,
                 ];
 
             case 'purchases':
@@ -414,6 +440,7 @@ class ReportController extends Controller
             case 'sales':
             default:
                 $sales = Sale::with('user', 'details.product')
+                    ->where('status_pembayaran', '!=', 'Dibatalkan')
                     ->whereDate('tanggal_transaksi', '>=', $startDate)
                     ->whereDate('tanggal_transaksi', '<=', $endDate)
                     ->orderBy('tanggal_transaksi', 'desc')

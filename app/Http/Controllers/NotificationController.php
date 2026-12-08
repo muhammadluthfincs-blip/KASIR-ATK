@@ -21,8 +21,9 @@ class NotificationController extends Controller
         $notifications = [];
 
         if (!$isMarkedRead) {
-            // 1. Out of stock products
+            // 1. Out of stock products (exclude services)
             $outOfStock = Product::with('category')
+                ->where('is_service', false)
                 ->where('stok', '<=', 0)
                 ->when($filterColor, function ($q, $c) {
                     return $q->color($c);
@@ -49,8 +50,9 @@ class NotificationController extends Controller
                 ];
             }
 
-            // 2. Low stock products
+            // 2. Low stock products (exclude services)
             $lowStock = Product::with('category')
+                ->where('is_service', false)
                 ->where('stok', '>', 0)
                 ->whereColumn('stok', '<=', 'stok_minimum')
                 ->when($filterColor, function ($q, $c) {

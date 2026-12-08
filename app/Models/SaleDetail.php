@@ -15,6 +15,8 @@ class SaleDetail extends Model
         'jumlah',
         'harga_beli',
         'harga_jual',
+        'diskon_item',
+        'is_grosir',
         'subtotal',
     ];
 
@@ -24,6 +26,8 @@ class SaleDetail extends Model
             'jumlah' => 'integer',
             'harga_beli' => 'decimal:2',
             'harga_jual' => 'decimal:2',
+            'diskon_item' => 'decimal:2',
+            'is_grosir' => 'boolean',
             'subtotal' => 'decimal:2',
         ];
     }

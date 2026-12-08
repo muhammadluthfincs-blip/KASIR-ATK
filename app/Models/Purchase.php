@@ -17,6 +17,8 @@ class Purchase extends Model
         'total_pembelian',
         'metode_pembayaran',
         'status_pembayaran',
+        'jatuh_tempo',
+        'sisa_hutang',
         'catatan',
     ];
 
@@ -24,7 +26,9 @@ class Purchase extends Model
     {
         return [
             'tanggal_pembelian' => 'date',
+            'jatuh_tempo' => 'date',
             'total_pembelian' => 'decimal:2',
+            'sisa_hutang' => 'decimal:2',
         ];
     }
 
@@ -41,6 +45,11 @@ class Purchase extends Model
     public function details()
     {
         return $this->hasMany(PurchaseDetail::class);
+    }
+
+    public function returns()
+    {
+        return $this->hasMany(PurchaseReturn::class);
     }
 }
 
